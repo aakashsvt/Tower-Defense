@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tower Defense</title>
+    <link rel="stylesheet" href="./style.css" />
+</head>
+
+<body>
+    <main class="game-root">
+        <!-- Tower Selection Menu -->
+        <div class="tower-menu">
+            <div class="tower-menu__title">Select a Tower</div>
+
+            <div class="tower-list">
+                <!-- Wizard Tower -->
+                <div class="tower-card">
+                    <div class="tower-card__name">Wizard Tower</div>
+                    <button class="tower-card__btn" data-tower="wizard">Build Tower</button>
+                </div>
+
+                <!-- Cannon Tower -->
+                <div class="tower-card">
+                    <div class="tower-card__name">Cannon Tower</div>
+                    <button class="tower-card__btn" data-tower="cannon">Build Tower</button>
+                </div>
+
+                <!-- X-Bow Tower -->
+                <div class="tower-card">
+                    <div class="tower-card__name">Archer Tower</div>
+                    <button class="tower-card__btn" data-tower="archer">Build Tower</button>
+                </div>
+
+                <div class="tower-card">
+                    <div class="tower-card__name">Freeze Tower</div>
+                    <button class="tower-card__btn" data-tower="freeze">Build Tower</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <canvas class="webgl" aria-hidden="true"></canvas>
+    <script type="module" src="./script.js"></script>
+</body>
+
+</html>
