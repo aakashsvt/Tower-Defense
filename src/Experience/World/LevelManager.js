@@ -9,7 +9,6 @@ export default class LevelManager {
 
         const response = await fetch('/Configs/LevelData.json')
         this.levelData = await response.json()
-        
         this.movePath = this.levelData.pathPoints
     }
 

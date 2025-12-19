@@ -5,38 +5,35 @@ import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
 export default class Archer {
     static enemies = []
 
-    constructor({ resourceName = "archer", position = { x: 0, y: 0, z: 0 }, scale = 0.25, attackRange = 4 }) {
-        // === Experience ===
+    constructor({ resourceName = "archer", position = { x: 0, y: 0, z: 0 }, scale = 0.25, attackRange = 4}) {
         this.experience = new Experience()
         this.scene = this.experience.scene
         this.resources = this.experience.resources
         this.time = this.experience.time
         this.debug = this.experience.debug
 
-        // === Stats ===
         this.position = position
         this.scale = scale
         this.range = attackRange
+
         this.attackDamage = 5
-        this.fireInterval = 2000 // ms
+        this.fireInterval = 3000
         this.lastShot = 0
+
+        this.arrowSpeed = 36 * this.scale       
+        this.maxArrowLife = 3                  
+
         this.arrows = []
         this.loadedArrow = null
         this.pendingTarget = null
 
-        // === Model ===
         this.resource = this.resources.items[resourceName]
         this.setModel()
         this.setAnimation()
 
         Archer.enemies = this.experience.world.getEnemies()
-
-        if (this.debug.active) {
-            this.debugFolder = this.debug.ui.addFolder("Archer")
-        }
     }
 
-    /* ----------------------- Setup ------------------------*/
     setModel() {
         this.model = clone(this.resource.scene)
         this.model.position.set(this.position.x, this.position.y, this.position.z)
@@ -57,23 +54,20 @@ export default class Archer {
         this.animation.mixer = new THREE.AnimationMixer(this.model)
 
         this.animation.actions = {
-            idle: this.animation.mixer.clipAction(this.resource.animations[1]),
             attack: this.animation.mixer.clipAction(this.resource.animations[0]),
+            idle: this.animation.mixer.clipAction(this.resource.animations[1]),
         }
 
-        // Default state
         this.animation.actions.current = this.animation.actions.idle
         this.animation.actions.current.play()
 
-        // Attack once
-        const attackAction = this.animation.actions.attack
-        attackAction.clampWhenFinished = true
-        attackAction.loop = THREE.LoopOnce
-        attackAction.setDuration(this.fireInterval / 1000) // stretch to fire interval
+        const attack = this.animation.actions.attack
+        attack.clampWhenFinished = true
+        attack.loop = THREE.LoopOnce
+        attack.setDuration(this.fireInterval / 1000)
 
-        this.animation.mixer.addEventListener("finished", (e) => {
-            if (e.action === attackAction) {
-                // Ensure arrow fires if still loaded
+        this.animation.mixer.addEventListener("finished", e => {
+            if (e.action === attack) {
                 if (this.loadedArrow) {
                     this.loadedArrow.fired = true
                     this.loadedArrow = null
@@ -83,32 +77,26 @@ export default class Archer {
             }
         })
 
-        // Crossfade utility
-        this.animation.play = (name) => {
-            const newAction = this.animation.actions[name]
-            const oldAction = this.animation.actions.current
-            if (!newAction || newAction === oldAction) return
+        this.animation.play = name => {
+            const next = this.animation.actions[name]
+            const cur = this.animation.actions.current
+            if (!next || next === cur) return
 
-            newAction.reset()
-            newAction.play()
-            newAction.crossFadeFrom(oldAction, 0.15, true)
-            this.animation.actions.current = newAction
+            next.reset()
+            next.play()
+            next.crossFadeFrom(cur, 0.15, true)
+            this.animation.actions.current = next
         }
     }
 
-    /* ----------------------- Combat ------------------------*/
     spawnArrow(target) {
         if (!target) return
 
-        // Play attack anim
         this.animation.play("attack")
-
-        // Spawn arrow immediately (hold in bow/hand)
         this.loadedArrow = this.createArrow(target, true)
         this.pendingTarget = target
 
-        // Fire halfway through animation
-        const delay = this.fireInterval / 2
+        const delay = this.fireInterval * 0.5
         setTimeout(() => {
             if (this.loadedArrow) {
                 this.loadedArrow.fired = true
@@ -124,37 +112,34 @@ export default class Archer {
         const arrow = {}
         arrow.mesh = clone(arrowResource.scene)
 
-        // get forward direction of archer
         const forward = new THREE.Vector3(0, 0, 1)
             .applyQuaternion(this.model.quaternion)
             .normalize()
 
-        // spawn position: slightly forward & upward from archer
         const spawnPos = this.model.position.clone()
-            .add(forward.clone().multiplyScalar(1.0 * this.scale))  // in front
-            .add(new THREE.Vector3(0, 1.6 * this.scale, 0))         // above ground
-        arrow.mesh.position.copy(spawnPos)
+            .add(forward.clone().multiplyScalar(1.0 * this.scale))
+            .add(new THREE.Vector3(0, 1.6 * this.scale, 0))
 
-        // orientation: face the same way as archer initially
+        arrow.mesh.position.copy(spawnPos)
         arrow.mesh.lookAt(spawnPos.clone().add(forward))
-        arrow.mesh.scale.set(1, 1, 1)
+        arrow.mesh.scale.setScalar(1)
 
         this.scene.add(arrow.mesh)
 
         arrow.target = target
+        arrow.forward = forward.clone()
         arrow.fired = !hold
-        arrow.forward = forward // save forward dir
-        arrow.update = () => this.updateArrow(arrow)
+        arrow.life = 0
+        arrow.update = dt => this.updateArrow(arrow, dt)
 
         this.arrows.push(arrow)
         return arrow
     }
 
-    updateArrow(arrow) {
+    updateArrow(arrow, dt) {
         if (!arrow.mesh) return
 
         if (!arrow.fired) {
-            // follow hand offset while being held
             const forward = new THREE.Vector3(0, 0, 1)
                 .applyQuaternion(this.model.quaternion)
                 .normalize()
@@ -168,44 +153,37 @@ export default class Archer {
             return
         }
 
-        // flight phase
         if (!arrow.target?.model) {
             this.disposeArrow(arrow)
             return
         }
 
-        const dir = arrow.target.model.position.clone()
+        const dir = arrow.target.model.position
+            .clone()
             .sub(arrow.mesh.position)
             .normalize()
 
-        const speed = 0.25
-        arrow.mesh.position.add(dir.multiplyScalar(speed))
+        arrow.mesh.position.addScaledVector(dir, this.arrowSpeed * dt)
         arrow.mesh.lookAt(arrow.mesh.position.clone().add(dir))
 
-        const dist = arrow.mesh.position.distanceTo(arrow.target.model.position)
-        if (dist < 0.5 * this.scale) {
+        arrow.life += dt
+        if (arrow.life > this.maxArrowLife) {
+            this.disposeArrow(arrow)
+            return
+        }
+
+        const d = arrow.mesh.position.distanceTo(arrow.target.model.position)
+        if (d < 0.5 * this.scale) {
             this.applyDamage(arrow)
         }
     }
-
 
     applyDamage(arrow) {
         const target = arrow.target
         if (!target.isDead && target.health > 0) {
             target.takeDamage(this.attackDamage)
-            if (target.health <= 0) {
-                this.onTargetDie(target)
-            }
         }
         this.disposeArrow(arrow)
-    }
-
-    onTargetDie(target) {
-        this.removeEnemyFromTarget(target)
-    }
-
-    removeEnemyFromTarget(target) {
-        Archer.enemies.splice(Archer.enemies.indexOf(target), 1)
     }
 
     disposeArrow(arrow) {
@@ -213,75 +191,64 @@ export default class Archer {
 
         if (arrow.mesh) {
             this.scene.remove(arrow.mesh)
-            arrow.mesh.traverse(child => {
-                if (child.isMesh) {
-                    child.geometry?.dispose()
-                    if (child.material) {
-                        if (Array.isArray(child.material)) {
-                            child.material.forEach(m => m.dispose())
-                        } else {
-                            child.material.dispose()
-                        }
+            arrow.mesh.traverse(c => {
+                if (c.isMesh) {
+                    c.geometry?.dispose()
+                    if (c.material) {
+                        Array.isArray(c.material)
+                            ? c.material.forEach(m => m.dispose())
+                            : c.material.dispose()
                     }
                 }
             })
         }
 
-        this.arrows.splice(this.arrows.indexOf(arrow), 1)
+        const i = this.arrows.indexOf(arrow)
+        if (i !== -1) this.arrows.splice(i, 1)
     }
 
-    updateArrows() {
-        for (let i = this.arrows.length - 1; i >= 0; i--) {
-            const arrow = this.arrows[i]
-            if (!arrow?.mesh) {
-                this.disposeArrow(arrow)
-                continue
-            }
-            arrow.update()
-        }
-    }
-
-    /* ----------------------- Targeting ------------------------*/
     getNearestEnemy() {
-        if (!Archer.enemies?.length) return null
-
         let nearest = null
         let minDist = Infinity
 
-        Archer.enemies.forEach(enemy => {
-            if (enemy.model) {
-                const dist = this.model.position.distanceTo(enemy.model.position)
-                if (dist < minDist && dist <= this.range) {
-                    minDist = dist
-                    nearest = enemy
-                }
+        Archer.enemies.forEach(e => {
+            if (!e.model) return
+            const d = this.model.position.distanceTo(e.model.position)
+            if (d < minDist && d <= this.range) {
+                minDist = d
+                nearest = e
             }
         })
-
         return nearest
     }
 
-    /* ----------------------- Update Loop ------------------------*/
     update() {
+        const dt = this.time.delta * 0.001
+
         if (this.animation.mixer) {
-            this.animation.mixer.update(this.time.delta * 0.001)
+            this.animation.mixer.update(dt)
         }
 
-        const nearest = this.getNearestEnemy()
-        if (nearest) {
-            this.model.lookAt(nearest.model.position.x, this.model.position.y, nearest.model.position.z)
+        const target = this.getNearestEnemy()
+        if (target) {
+            this.model.lookAt(
+                target.model.position.x,
+                this.model.position.y,
+                target.model.position.z
+            )
 
-            const now = performance.now()
+            const now = this.time.elapsed
             if (now - this.lastShot > this.fireInterval) {
-                this.spawnArrow(nearest)
+                this.spawnArrow(target)
                 this.lastShot = now
             }
         }
 
-        this.updateArrows()
+        for (let i = this.arrows.length - 1; i >= 0; i--) {
+            this.arrows[i].update(dt)
+        }
     }
 
-    /* ----------------------- Cleanup ------------------------*/
     dispose() {
         this.arrows.forEach(a => this.disposeArrow(a))
         this.arrows = []
@@ -291,13 +258,7 @@ export default class Archer {
             this.model.traverse(child => {
                 if (child.isMesh) {
                     child.geometry?.dispose()
-                    if (child.material) {
-                        if (Array.isArray(child.material)) {
-                            child.material.forEach(m => m.dispose())
-                        } else {
-                            child.material.dispose()
-                        }
-                    }
+                    child.material?.dispose()
                 }
             })
         }

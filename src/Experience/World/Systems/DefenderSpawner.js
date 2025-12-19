@@ -6,7 +6,7 @@ import Wizard from '../Defenses/Wizard.js'
 import Archer from '../Defenses/Archer.js'
 
 export default class DefenderSpawner {
-    static defenders = [] // store all active defenders
+    static defenders = []
 
     constructor() {
         this.experience = new Experience()

@@ -83,11 +83,6 @@ export default [
         path: 'models/Castle/castle.glb'
     },
     {
-        name: 'skeleton',
-        type: 'gltfModel',
-        path: 'models/Enemies/skeleton.glb'
-    },
-    {
         name: 'redPanther',
         type: 'gltfModel',
         path: 'models/Enemies/red-panther-enemy.glb'
@@ -136,5 +131,25 @@ export default [
         name: 'arrow',
         type: 'gltfModel',
         path: 'models/Defenses/arrow.glb'
+    },
+    {
+        name: 'wizardTowerSprite',
+        type: 'texture',
+        path: 'textures/towerSprites/wizard-tower.png'
+    },
+    {
+        name: 'freezeTowerSprite',
+        type: 'texture',
+        path: 'textures/towerSprites/freeze-tower.png'
+    },
+    {
+        name: 'cannonTowerSprite',
+        type: 'texture',
+        path: 'textures/towerSprites/cannon-tower.png'
+    },
+    {
+        name: 'archerTowerSprite',
+        type: 'texture',
+        path: 'textures/towerSprites/archer-tower.png'
     },
 ]

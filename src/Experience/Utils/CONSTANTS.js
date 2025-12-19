@@ -13,3 +13,7 @@ export const BlockType = {
     CASTLE: 'castle',
     HOUSE: 'house',
 }
+
+export function angleDelta(a, b) {
+    return ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI;
+}

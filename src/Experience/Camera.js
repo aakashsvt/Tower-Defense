@@ -15,10 +15,10 @@ export default class Camera {
 
      setInstance() {
        this.instance = new THREE.PerspectiveCamera(
-            25,
+            23,
             this.sizes.width / this.sizes.height,
             0.1,
-            1000
+            100
         );
         this.instance.position.set(1.9, 21.49, 24);
         this.instance.rotation.set(-0.7, -0.009, -0.008)
@@ -27,12 +27,11 @@ export default class Camera {
     }
 
     setControls() {
-        
         this.controls = new OrbitControls(this.instance, this.canvas);
         this.controls.enableDamping = true;
         this.controls.dampingFactor = 0.1; 
         this.controls.screenSpacePanning = false;
-        // this.controls.maxPolarAngle = Math.PI / 2; 
+        this.controls.maxPolarAngle = Math.PI / 2; 
     }
 
     resize() {

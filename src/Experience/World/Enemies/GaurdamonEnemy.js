@@ -1,8 +1,8 @@
 import * as THREE from 'three'
-import gsap from 'gsap'
 import Experience from '../../Experience.js'
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
 import HealthBar from '../../Utils/HealthBar.js'
+import { angleDelta } from '../../Utils/CONSTANTS.js'
 
 export default class GaurdamonEnemy {
     constructor({ resourceName = 'guardamon', position = { x: 0, y: 0, z: 0 }, scale = 0.15, movePath, speed, levelData }) {
@@ -15,22 +15,16 @@ export default class GaurdamonEnemy {
         this.health = 100
         this.isDead = false
         this.isFrozen = false
-        this.moveTimeline = null
 
-        // Debug
         if (this.debug.active) {
             this.debugFolder = this.debug.ui.addFolder('goblimon enemy')
         }
 
-        // Resource (GLTF model from resources)
         this.resource = this.resources.items[resourceName]
-
         this.setModel(position, scale)
         this.setAnimation()
         this.setInstance()
         this.createHealthBar()
-
-        // Start movement
         this.startMoving(movePath, levelData)
     }
 
@@ -73,8 +67,6 @@ export default class GaurdamonEnemy {
         if (this.isFrozen) return
         this.isFrozen = true
 
-        if (this.moveTimeline) this.moveTimeline.pause()
-
         setTimeout(() => {
             this.unfreeze()
         }, duration)
@@ -83,23 +75,11 @@ export default class GaurdamonEnemy {
     unfreeze() {
         if (!this.isFrozen) return
         this.isFrozen = false
-
-        if (this.moveTimeline) this.moveTimeline.resume()
     }
 
     die() {
-        this.killTweens()
         this.playDeathAnimation()
         this.isDead = true
-    }
-
-    killTweens() {
-        if (this.moveTimeline) {
-            this.moveTimeline.kill()
-            this.moveTimeline = null
-        }
-        gsap.killTweensOf(this.model.position)
-        gsap.killTweensOf(this.model.rotation)
     }
 
     dispose() {
@@ -184,11 +164,7 @@ export default class GaurdamonEnemy {
 
     setAnimation() {
         this.animation = {};
-    
-        // Mixer
         this.animation.mixer = new THREE.AnimationMixer(this.model);
-    
-        // Actions (renamed set)
         this.animation.actions = {};
         this.animation.actions.idle = this.animation.mixer.clipAction(this.resource.animations[0]);
         this.animation.actions.damage = this.animation.mixer.clipAction(this.resource.animations[1]);
@@ -197,20 +173,18 @@ export default class GaurdamonEnemy {
         this.animation.actions.down = this.animation.mixer.clipAction(this.resource.animations[4]);
         this.animation.actions.getup = this.animation.mixer.clipAction(this.resource.animations[5]);
         this.animation.actions.attack01 = this.animation.mixer.clipAction(this.resource.animations[6]);
-    
         // down animation loop once
         this.animation.actions.down.loop = THREE.LoopOnce;
         this.animation.actions.down.clampWhenFinished = true;
-    
-        // ✅ Default action = move
+
         this.animation.actions.current = this.animation.actions.move;
         this.animation.actions.current.play();
-    
+
         // Play method
         this.animation.play = (name) => {
             const newAction = this.animation.actions[name];
             const oldAction = this.animation.actions.current;
-    
+
             if (newAction && newAction !== oldAction) {
                 newAction.reset();
                 newAction.play();
@@ -218,19 +192,19 @@ export default class GaurdamonEnemy {
                 this.animation.actions.current = newAction;
             }
         };
-    
+
         // Debug controls
         if (this.debug.active) {
             const debugObject = {
-                playIdle:    () => this.animation.play('idle'),
-                playDamage:  () => this.animation.play('damage'),
-                playWin:     () => this.animation.play('win'),
-                playMove:    () => this.animation.play('move'),
-                playDown:    () => this.animation.play('down'),
-                playGetup:   () => this.animation.play('getup'),
-                playAttack01:() => this.animation.play('attack01'),
+                playIdle: () => this.animation.play('idle'),
+                playDamage: () => this.animation.play('damage'),
+                playWin: () => this.animation.play('win'),
+                playMove: () => this.animation.play('move'),
+                playDown: () => this.animation.play('down'),
+                playGetup: () => this.animation.play('getup'),
+                playAttack01: () => this.animation.play('attack01'),
             };
-    
+
             this.debugFolder.add(debugObject, 'playIdle');
             this.debugFolder.add(debugObject, 'playDamage');
             this.debugFolder.add(debugObject, 'playWin');
@@ -240,72 +214,88 @@ export default class GaurdamonEnemy {
             this.debugFolder.add(debugObject, 'playAttack01');
         }
     }
-    
+
     startMoving(pathPoints, levelData) {
         if (!pathPoints || pathPoints.length === 0) return;
-    
+
         const offsetX = levelData.width / 2;
         const offsetZ = levelData.height / 2;
-    
-        // Convert grid coords → world coords
-        const points = pathPoints.map(p => ({
+
+        this.path = pathPoints.map(p => ({
             x: p.x - offsetX + 0.5,
             z: p.z - offsetZ + 0.5,
-            angle: p.angle,
-            number: p.number,
+            angle: THREE.MathUtils.degToRad(p.angle ?? 0),
         }));
-        
-        // Start position + initial facing
-        this.model.position.set(points[0].x, this.model.position.y, points[0].z);
-        this.model.rotation.y = THREE.MathUtils.degToRad(points[0].angle);
-    
-        // ✅ Kill old timeline if exists
-        if (this.moveTimeline) this.moveTimeline.kill();
-    
-        // ✅ Create GSAP timeline
-        this.moveTimeline = gsap.timeline({ 
-            paused: false, 
-            onComplete: () => {
-                if (!this.isDead) {
-                    this.animation.play('attack01');
-                }
-        } });
-    
-        for (let i = 0; i < points.length - 1; i++) {
-            const current = points[i];
-            const next = points[i + 1];
-    
-            const dx = next.x - current.x;
-            const dz = next.z - current.z;
-            const distance = Math.sqrt(dx * dx + dz * dz);
-            const duration = distance / this.speed;
-    
-            // ✅ 1. Move first
-            this.moveTimeline.to(this.model.position, {
-                x: next.x,
-                z: next.z,
-                duration,
-                ease: "none",
-            });
-    
-            // ✅ 2. Then rotate (at the destination)
-            if (next.angle !== undefined) {
-                this.moveTimeline.to(this.model.rotation, {
-                    y: THREE.MathUtils.degToRad(next.angle),
-                    duration: 0.2,
-                    ease: "power2.inOut",
-                });
+
+        this.currentSegment = 0;
+
+        this.model.position.set(
+            this.path[0].x,
+            this.model.position.y,
+            this.path[0].z
+        );
+    }
+
+    updateMovement(dt) {
+        if (this.currentSegment >= this.path.length - 1) {
+            if (!this.hasStartedAttack) {
+                this.animation.play('attack01');
+                this.hasStartedAttack = true;
             }
+            return;
         }
-    }    
+
+        const current = this.path[this.currentSegment];
+        const next = this.path[this.currentSegment + 1];
+        const pos = this.model.position;
+
+        const dx = next.x - pos.x;
+        const dz = next.z - pos.z;
+        const distance = Math.sqrt(dx * dx + dz * dz);
+
+        const moveDist = this.speed * dt;
+
+        if (moveDist >= distance) {
+            pos.x = next.x;
+            pos.z = next.z;
+            this.currentSegment++;
+            return;
+        }
+
+        pos.x += (dx / distance) * moveDist;
+        pos.z += (dz / distance) * moveDist;
+
+        this.updateRotation(current.angle, dt);
+    }
+
+    updateRotation(targetAngle, dt) {
+        const currentY = this.model.rotation.y;
+
+        const delta = angleDelta(currentY, targetAngle);
+        const rotationSpeed = 8; 
+
+        const step = THREE.MathUtils.clamp(
+            delta,
+            -rotationSpeed * dt,
+            rotationSpeed * dt
+        );
+        this.model.rotation.y += step;
+    }
 
     update() {
-        if (this.animation && this.animation.mixer && !this.isFrozen) {
-            this.animation.mixer.update(this.time.delta * 0.001)
+        if(this.isFrozen) return
+        const dt = this.time.delta * 0.001;
+
+        if (!this.isFrozen && !this.isDead) {
+            this.updateMovement(dt);
+        }
+
+        if (this.animation?.mixer) {
+            this.animation.mixer.update(dt);
         }
 
         if (this.healthBar) {
-            this.healthBar.updateHealthBarUI()
+            this.healthBar.updateHealthBarUI();
         }
     }
 }

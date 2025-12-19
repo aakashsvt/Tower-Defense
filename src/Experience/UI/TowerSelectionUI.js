@@ -11,7 +11,7 @@ export default class TowerSelectionUI {
         this.currentFoundation = null
         // Show tower menu when a foundation is selected
         this.eventEmitter.on('foundationSelected', (foundation) => {
-            if(foundation.getTower()) {
+            if (foundation.getTower()) {
                 return
             }
             this.currentFoundation = foundation

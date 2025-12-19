@@ -52,6 +52,7 @@ export default class MapGenerator {
                 case BlockType.CASTLE:
                     new Castle({ position: { x: worldX, z: worldZ } })
                     break
+                    
                 case BlockType.HOUSE:
                     new House({ position: { x: worldX, z: worldZ } })
                     break

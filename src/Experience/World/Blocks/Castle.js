@@ -53,8 +53,6 @@ export default class Castle {
         });
 
         this.healthBar.setHealth(this.health);
-
-        // 👇 Call once so bar starts above castle instead of (0,0,0)
         this.healthBar.updateHealthBarUI();
     }
 
@@ -69,7 +67,7 @@ export default class Castle {
         this.health = Math.max(0, this.health);
 
         if (this.healthBar) {
-            this.healthBar.setHealth(this.health); // update UI
+            this.healthBar.setHealth(this.health);
         }
 
         if (this.health <= 0) {
