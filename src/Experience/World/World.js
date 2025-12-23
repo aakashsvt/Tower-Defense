@@ -10,8 +10,7 @@ import RaycastManager from '../Utils/RaycastManager.js'
 import UIManager from '../UI/UIManager.js'
 import TowerBuilder from './Systems/TowerBuilder.js'
 import DefenderSpawner from './Systems/DefenderSpawner.js'
-import TowerSelectionSpritesUI from '../UI/TowerSelectionSpritesUI.js'
-import * as THREE from 'three'
+
 
 export default class World {
     constructor() {
@@ -27,7 +26,9 @@ export default class World {
         this.defenderSpawner = new DefenderSpawner()
 
         this.resources.on('ready', async () => {
+            // Load level data
             await this.levelManager.load()
+
             this.environment = new Environment()
 
             // Enemies
@@ -62,8 +63,12 @@ export default class World {
             this.enemies.push(this.redPantherEnemy)
             this.enemies.push(this.goblimonEnemy)
 
+            // Map + foundations
             this.mapGenerator = new MapGenerator(this.levelManager.getLevelData().levelData)
+
+            // Raycasting setup (click detection)
             this.raycastManager = new RaycastManager(this.mapGenerator.foundations)
+            // this.addTransformControls()
         })
     }
 

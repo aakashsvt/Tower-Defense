@@ -16,15 +16,15 @@ export default class UIManager {
     }
 
     init() {
-       this.towerSelectionUI = new TowerSelectionUI()
+        this.towerSelectionUI = new TowerSelectionUI()
     }
 
     getUIElements() {
-        
+
     }
 
     addEventListeners() {
-        
+
     }
 
 
