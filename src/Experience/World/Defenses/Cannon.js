@@ -31,8 +31,7 @@ export default class Cannon {
         this.resource = this.resources.items[resourceName];
         this.setModel();
 
-        Cannon.enemies = this.experience.world.getEnemies();
-        console.log(Cannon.enemies);
+        Cannon.enemies = this.experience.world.enemySpawner.getEnemies()
     }
 
     setModel() {
@@ -135,7 +134,7 @@ export default class Cannon {
 
     applySplashDamage(hitPos) {
         Cannon.enemies.forEach((enemy) => {
-            if (!enemy.model || enemy.isDead) return;
+            if (!enemy.model || enemy.isDying) return;
             if (enemy.model.position.distanceTo(hitPos) <= this.splashRange) {
                 enemy.takeDamage(this.attackDamage);
             }
@@ -187,5 +186,22 @@ export default class Cannon {
 
         const i = this.spheres.indexOf(sphere);
         if (i !== -1) this.spheres.splice(i, 1);
+    }
+
+    dispose() {
+        this.spheres.forEach(s => this.disposeSphere(s));
+        this.spheres = [];
+
+        if (this.model) {
+            this.scene.remove(this.model);
+            this.model.traverse(child => {
+                if (child.isMesh) {
+                    child.geometry.dispose();
+                    if (child.material.map) child.material.map.dispose();
+                    child.material.dispose();
+                }
+            });
+            this.model = null;
+        }
     }
 }

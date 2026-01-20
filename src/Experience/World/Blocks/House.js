@@ -41,4 +41,18 @@ export default class House {
             }
         })
     }
+
+    destroy() {
+        if (this.model) {
+            this.scene.remove(this.model)
+            this.model.traverse((child) => {
+                if (child.isMesh) {
+                    child.geometry.dispose()
+                    if (child.material.map) child.material.map.dispose()
+                    child.material.dispose()
+                }
+            })
+            this.model = null
+        }
+    }
 }

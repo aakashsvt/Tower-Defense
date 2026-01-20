@@ -5,22 +5,27 @@ import HealthBar from '../../Utils/HealthBar.js'
 import { angleDelta } from '../../Utils/CONSTANTS.js'
 
 export default class GaurdamonEnemy {
-    constructor({ resourceName = 'guardamon', position = { x: 0, y: 0, z: 0 }, scale = 0.15, movePath, speed, levelData }) {
+    constructor({ position = { x: 0, y: 0, z: 0 }, scale = 0.15, movePath, speed, levelData }) {
         this.experience = new Experience()
         this.scene = this.experience.scene
         this.resources = this.experience.resources
         this.time = this.experience.time
         this.debug = this.experience.debug
+        this.eventEmitter = this.experience.eventEmitter
         this.speed = speed
         this.health = 100
+        this.damage = 1
+
         this.isDead = false
+        this.isDying = false
         this.isFrozen = false
+        this.hasReachedCastle = false
 
         if (this.debug.active) {
-            this.debugFolder = this.debug.ui.addFolder('goblimon enemy')
+            this.debugFolder = this.debug.ui.addFolder('guardamon enemy')
         }
-
-        this.resource = this.resources.items[resourceName]
+        this.resourceName = 'gaurdamon'
+        this.resource = this.resources.items[this.resourceName]
         this.setModel(position, scale)
         this.setAnimation()
         this.setInstance()
@@ -79,10 +84,15 @@ export default class GaurdamonEnemy {
 
     die() {
         this.playDeathAnimation()
-        this.isDead = true
+        this.isDying = true
     }
 
     dispose() {
+        if (!this.model) return
+        if (this.healthBar) {
+            this.healthBar.dispose()
+        }
+
         this.model.traverse((child) => {
             if (child.isMesh) {
                 if (child.geometry) child.geometry.dispose()
@@ -142,6 +152,8 @@ export default class GaurdamonEnemy {
         const onFinish = (e) => {
             if (e.action === deathAnimation) {
                 this.animation.mixer.removeEventListener('finished', onFinish)
+                this.isDead = true
+                this.eventEmitter.trigger('enemyDied', [this])
                 this.dispose()
             }
         }
@@ -238,9 +250,11 @@ export default class GaurdamonEnemy {
 
     updateMovement(dt) {
         if (this.currentSegment >= this.path.length - 1) {
-            if (!this.hasStartedAttack) {
+            if (!this.hasReachedCastle) {
                 this.animation.play('attack01');
-                this.hasStartedAttack = true;
+                this.hasReachedCastle = true;
+                this.eventEmitter.trigger('enemyReachedCastle', [this.damage, this]);
+                this.dispose()
             }
             return;
         }
@@ -272,7 +286,7 @@ export default class GaurdamonEnemy {
         const currentY = this.model.rotation.y;
 
         const delta = angleDelta(currentY, targetAngle);
-        const rotationSpeed = 8; 
+        const rotationSpeed = 8;
 
         const step = THREE.MathUtils.clamp(
             delta,
@@ -283,10 +297,10 @@ export default class GaurdamonEnemy {
     }
 
     update() {
-        if(this.isFrozen) return
+        if (this.isFrozen || this.hasReachedCastle) return
         const dt = this.time.delta * 0.001;
 
-        if (!this.isFrozen && !this.isDead) {
+        if (!this.isFrozen && !this.isDying) {
             this.updateMovement(dt);
         }
 

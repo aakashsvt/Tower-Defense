@@ -5,6 +5,12 @@ export const TOWER_TYPES = {
     FREEZE: 'freeze',
 }
 
+export const ENEMY_TYPES = {
+    GAURDAMON: 'gaurdamon',
+    GOBLIMON: 'goblimon',
+    RED_PANTHER: 'redPanther',
+}
+
 export const BlockType = {
     PATH: 'path',
     TOWER: 'tower',

@@ -3,14 +3,13 @@ import TransformControlsManager from '../Utils/TransformControlsManager.js'
 import Environment from './Environment.js'
 import MapGenerator from './MapGenerator.js'
 import LevelManager from './LevelManager.js'
-import RedPantherEnemy from './Enemies/RedPantherEnemy.js'
-import GaurdamonEnemy from './Enemies/GaurdamonEnemy.js'
-import GoblimonEnemy from './Enemies/GoblimonEnemy.js'
-import RaycastManager from '../Utils/RaycastManager.js'
+import RaycastManager from './Systems/RaycastManager.js'
 import UIManager from '../UI/UIManager.js'
+import Tower from './Blocks/Tower.js'
 import TowerBuilder from './Systems/TowerBuilder.js'
 import DefenderSpawner from './Systems/DefenderSpawner.js'
-
+import EnemySpawner from './Systems/EnemySpawner.js'
+import WavesManager from './Systems/WavesManager.js'
 
 export default class World {
     constructor() {
@@ -20,60 +19,56 @@ export default class World {
 
         this.levelManager = new LevelManager()
         this.uiManager = new UIManager()
-        this.enemies = []
-
-        this.towerBuilder = new TowerBuilder()
-        this.defenderSpawner = new DefenderSpawner()
 
         this.resources.on('ready', async () => {
-            // Load level data
-            await this.levelManager.load()
-
-            this.environment = new Environment()
-
-            // Enemies
-            this.redPantherEnemy = new RedPantherEnemy({
-                resourceName: 'redPanther',
-                position: { x: 0, y: 0.1, z: 0 },
-                scale: 0.48,
-                movePath: this.levelManager.getLevelData().movePath,
-                speed: 0.8,
-                levelData: this.levelManager.getLevelData().levelData,
-            })
-
-            this.gaurdamonEnemy = new GaurdamonEnemy({
-                resourceName: 'gaurdamon',
-                position: { x: 0, y: 0.5, z: 0 },
-                scale: 0.5,
-                movePath: this.levelManager.getLevelData().movePath,
-                speed: 1,
-                levelData: this.levelManager.getLevelData().levelData,
-            })
-
-            this.goblimonEnemy = new GoblimonEnemy({
-                resourceName: 'goblimon',
-                position: { x: 0, y: 0.05, z: 0 },
-                scale: 0.3,
-                movePath: this.levelManager.getLevelData().movePath,
-                speed: 1.4,
-                levelData: this.levelManager.getLevelData().levelData,
-            })
-
-            this.enemies.push(this.gaurdamonEnemy)
-            this.enemies.push(this.redPantherEnemy)
-            this.enemies.push(this.goblimonEnemy)
-
-            // Map + foundations
-            this.mapGenerator = new MapGenerator(this.levelManager.getLevelData().levelData)
-
-            // Raycasting setup (click detection)
-            this.raycastManager = new RaycastManager(this.mapGenerator.foundations)
-            // this.addTransformControls()
+            await this.init()
         })
     }
 
-    getEnemies() {
-        return [...this.enemies]
+    async init() {
+        // Load level data
+        this.experience.init()
+        await this.levelManager.load()
+
+        if (!this.environment) this.environment = new Environment()
+
+        this.mapGenerator = new MapGenerator(this.levelManager.getLevelData().levelData)
+
+        if (this.raycastManager) {
+            for (const foundation of this.mapGenerator.foundations) {
+                this.raycastManager.register(foundation.model)
+            }
+        } else {
+            this.raycastManager = new RaycastManager()
+            for (const foundation of this.mapGenerator.foundations) {
+                this.raycastManager.register(foundation.model)
+            }
+        }
+
+        if (!this.towerBuilder) this.towerBuilder = new TowerBuilder()
+        if (!this.defenderSpawner) this.defenderSpawner = new DefenderSpawner()
+
+        if (this.enemySpawner) {
+            this.enemySpawner.movePath = this.levelManager.getLevelData().movePath
+            this.enemySpawner.levelData = this.levelManager.getLevelData().levelData
+        } else {
+            this.enemySpawner = new EnemySpawner(this.levelManager.getLevelData().movePath, this.levelManager.getLevelData().levelData)
+        }
+
+        if (!this.wavesManager) this.wavesManager = new WavesManager(this.enemySpawner)
+    }
+
+    async restart() {
+        if (this.mapGenerator) this.mapGenerator.destroy()
+        if (this.enemySpawner) this.enemySpawner.reset()
+        if (this.defenderSpawner) this.defenderSpawner.reset()
+        if (this.towerBuilder) this.towerBuilder.reset()
+        if (this.wavesManager) this.wavesManager.reset()
+        if (this.experience.currencyManager) this.experience.currencyManager.reset()
+        Tower.reset()
+
+        this.levelManager.reset()
+        await this.init()
     }
 
     addTransformControls() {
@@ -83,15 +78,12 @@ export default class World {
             this.experience.scene,
             this.experience.scene.children
         )
-        // After creating both camera and transform controls
         this.transformControlsManager.setOrbitControls(this.experience.camera.controls);
     }
 
     update() {
-        this.enemies && this.enemies.forEach((enemy) => {
-            enemy.update()
-        })
         this.defenderSpawner && this.defenderSpawner.update()
-        // this.mapGenerator && this.mapGenerator.update() -> needed to update water
+        this.enemySpawner && this.enemySpawner.update()
+        this.wavesManager && this.wavesManager.update()
     }
 }

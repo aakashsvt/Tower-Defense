@@ -17,6 +17,8 @@ export default class MapGenerator {
         this.levelData = levelData
         this.towers = []
         this.foundations = []
+        this.objects = []
+        this.instancedMeshes = []
         this.generateMap()
     }
 
@@ -33,7 +35,7 @@ export default class MapGenerator {
 
             switch (path.type) {
                 case BlockType.PATH:
-                    new StraightPath({ position: { x: worldX, z: worldZ } })
+                    this.objects.push(new StraightPath({ position: { x: worldX, z: worldZ } }))
                     break
 
                 case BlockType.TOWER:
@@ -46,30 +48,71 @@ export default class MapGenerator {
                     break
 
                 case BlockType.STONE:
-                    new Stones({ position: { x: worldX, z: worldZ } })
+                    this.objects.push(new Stones({ position: { x: worldX, z: worldZ } }))
                     break
 
                 case BlockType.CASTLE:
-                    new Castle({ position: { x: worldX, z: worldZ } })
+                    this.objects.push(new Castle({ position: { x: worldX, z: worldZ } }))
                     break
                     
                 case BlockType.HOUSE:
-                    new House({ position: { x: worldX, z: worldZ } })
+                    this.objects.push(new House({ position: { x: worldX, z: worldZ } }))
                     break
             }
         })
 
-        // --- Ground & Water ---
-        new Ground({ position: { x: 0, z: 0 } })
-        // this.water = new WaterBlock()
+        this.objects.push(new Ground({ position: { x: 0, z: 0 } }))
 
         // --- Instancing (performance) ---
-        StraightPath.combineIntoInstancedMesh(this.experience.scene)
-        Tower.combineIntoInstancedMesh(this.experience.scene)
-        Trees.combineIntoInstancedMeshes(trees, this.experience.scene)
+        this.instancedMeshes.push(StraightPath.combineIntoInstancedMesh(this.experience.scene))
+        this.instancedMeshes.push(Tower.combineIntoInstancedMesh(this.experience.scene))
+        
+        const treeMeshes = Trees.combineIntoInstancedMeshes(trees, this.experience.scene)
+        if (treeMeshes && treeMeshes.length > 0) {
+             treeMeshes.forEach(mesh => this.instancedMeshes.push(mesh))
+        }
     }
 
-    // update() {
-    //     this.water && this.water.update()
-    // }
+    destroy() {
+        // Destroy individual objects
+        this.objects.forEach(obj => {
+            if (obj.destroy) obj.destroy()
+            else if (obj.model) {
+                this.scene.remove(obj.model)
+                // traverse and dispose
+                obj.model.traverse((child) => {
+                    if (child.isMesh) {
+                        child.geometry.dispose()
+                        if(child.material.map) child.material.map.dispose()
+                        child.material.dispose()
+                    }
+                })
+            } else if (obj.mesh) {
+                this.scene.remove(obj.mesh)
+                obj.geometry.dispose()
+                obj.material.dispose()
+            }
+        })
+        this.objects = []
+
+        // Destroy foundations
+        this.foundations.forEach(foundation => {
+             if (foundation.destroy) foundation.destroy()
+        })
+        this.foundations = []
+
+        // Destroy instanced meshes
+        this.instancedMeshes.forEach(mesh => {
+            if (mesh) {
+                this.scene.remove(mesh)
+                mesh.geometry.dispose()
+                mesh.material.dispose()
+            }
+        })
+        this.instancedMeshes = []
+        
+        // Remove trees instanced meshes?
+        // Trees.js needs to return them or I need to find them.
+        // I will modify Trees.js to return the array of instanced meshes.
+    }
 }

@@ -1,8 +1,8 @@
 import * as THREE from 'three'
-import Experience from '../Experience.js'
+import Experience from '../../Experience.js'
 
 export default class RaycastManager {
-    constructor(targets) {
+    constructor() {
         this.experience = new Experience()
         this.sizes = this.experience.sizes
         this.scene = this.experience.scene
@@ -11,8 +11,9 @@ export default class RaycastManager {
         this.renderer = this.experience.renderer.instance
         this.time = this.experience.time
         this.debug = this.experience.debug
+        this.eventEmitter = this.experience.eventEmitter
         this.raycastEnabled = true
-        this.targets = [...targets]
+        this.targets = []
         this.setModelsForRaycast()
         this.intializeRaycaster()
         this.setupEventListners()
@@ -35,6 +36,14 @@ export default class RaycastManager {
             this.pointer.y = - (e.clientY / window.innerHeight) * 2 + 1;
             this.handleRaycast()
         })
+
+        this.eventEmitter.on('pauseToggled', (isPaused) => {
+            this.toggleRaycast()
+        })
+
+        this.eventEmitter.on('gameOver', () => {
+            this.raycastEnabled = !this.raycastEnabled
+        })
     }
 
     handleRaycast() {
@@ -44,10 +53,12 @@ export default class RaycastManager {
 
         if (intersects[0]) {
             intersects[0].object.userData.scriptInstance.onFoundationClick(intersects[0].object)
+            // console.log(intersects[0].object.userData.scriptInstance)
         }
     }
 
     toggleRaycast() {
+        if (this.experience.isGameOver) return
         this.raycastEnabled = !this.raycastEnabled
     }
 
@@ -57,5 +68,20 @@ export default class RaycastManager {
 
     disableRaycast() {
         this.raycastEnabled = false
+    }
+
+    register(object3D) {
+        if (!object3D) return
+        this.targets.push(object3D)
+    }
+
+    unregister(object3D) {
+        const index = this.targets.indexOf(object3D)
+        if (index !== -1) this.targets.splice(index, 1)
+    }
+
+    setTargets(targets) {
+        this.targets = [...targets]
+        this.setModelsForRaycast()
     }
 }

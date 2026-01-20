@@ -1,9 +1,9 @@
 import Experience from '../../Experience.js'
 import { TOWER_TYPES } from '../../Utils/CONSTANTS.js'
+import Archer from '../Defenses/Archer.js'
 import Cannon from '../Defenses/Cannon.js'
 import Freeze from '../Defenses/Freeze.js'
 import Wizard from '../Defenses/Wizard.js'
-import Archer from '../Defenses/Archer.js'
 
 export default class DefenderSpawner {
     static defenders = []
@@ -12,13 +12,13 @@ export default class DefenderSpawner {
         this.experience = new Experience()
         this.eventEmitter = this.experience.eventEmitter
 
-        // Listen for tower selection
         this.eventEmitter.on('towerSelected', (foundation, towerType) => {
             this.spawnDefender(foundation, towerType)
         })
     }
 
     spawnDefender(foundation, towerType) {
+        console.log('Spawning Defender at:', foundation.position, towerType)
         if (!foundation || !foundation.tower) return
 
         let defender
@@ -46,6 +46,7 @@ export default class DefenderSpawner {
     }
 
     spawnWizard(tower) {
+        console.log('Spawning Wizard at:', tower.position)
         const wizard = new Wizard({
             position: {
                 x: tower.position.x,
@@ -53,11 +54,11 @@ export default class DefenderSpawner {
                 z: tower.position.z
             }
         })
+        tower.setDefender(wizard)
         return wizard
     }
-
+    
     spawnCannon(tower) {
-        // Placeholder for when you add Cannon defender
         const cannon = new Cannon({
             position: {
                 x: tower.position.x,
@@ -65,11 +66,11 @@ export default class DefenderSpawner {
                 z: tower.position.z
             }
         })
+        tower.setDefender(cannon)
         return cannon
     }
-
+    
     spawnArcher(tower) {
-        // Placeholder for when you add XBow defender
         const archer = new Archer({
             position: {
                 x: tower.position.x,
@@ -77,11 +78,11 @@ export default class DefenderSpawner {
                 z: tower.position.z
             }
         })
+        tower.setDefender(archer)
         return archer
     }
-
+    
     spawnFreeze(tower) {
-        // Placeholder for when you add Freeze defender
         const freeze = new Freeze({
             position: {
                 x: tower.position.x,
@@ -89,6 +90,7 @@ export default class DefenderSpawner {
                 z: tower.position.z
             }
         })
+        tower.setDefender(freeze)
         return freeze
     }
 
@@ -96,5 +98,12 @@ export default class DefenderSpawner {
         DefenderSpawner.defenders.forEach(defender => {
             if (defender.update) defender.update()
         })
+    }
+
+    reset() {
+        DefenderSpawner.defenders.forEach(defender => {
+            if (defender.dispose) defender.dispose()
+        })
+        DefenderSpawner.defenders = []
     }
 }

@@ -1,4 +1,5 @@
 import Experience from '../Experience.js'
+import { TOWERS_PRICE } from '../../../static/Configs/GameConfig.js'
 
 export default class TowerSelectionUI {
     constructor() {
@@ -17,6 +18,7 @@ export default class TowerSelectionUI {
             this.currentFoundation = foundation
             this.toggleElementVisibility(this.uiElements.container, 'show')
         })
+        this.injectPrices()
     }
 
     getUIElements() {
@@ -48,6 +50,15 @@ export default class TowerSelectionUI {
         ])
 
         this.toggleElementVisibility(this.uiElements.container, 'hide')
+    }
+
+    injectPrices() {
+        this.uiElements.buttons.forEach(button => {
+            const towerType = button.dataset.tower
+            const price = TOWERS_PRICE[towerType]
+            if (typeof price !== 'number') return
+            button.textContent = `Build (${price})`
+        })
     }
 
     toggleElementVisibility(element, action = 'toggle') {

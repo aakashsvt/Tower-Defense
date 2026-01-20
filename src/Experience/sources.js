@@ -98,11 +98,6 @@ export default [
         path: 'models/Enemies/goblimon-enemy.glb'
     },
     {
-        name: 'bomberman',
-        type: 'gltfModel',
-        path: 'models/Enemies/bomberman-devil-enemy.glb'
-    },
-    {
         name: 'wizard',
         type: 'gltfModel',
         path: 'models/Defenders/wizard.glb'

@@ -1,5 +1,7 @@
 import Experience from '../Experience.js'
 import TowerSelectionUI from './TowerSelectionUI.js'
+import CurrencyCounterUI from './CurrencyCounterUI.js'
+import PauseMenuUI from './PauseMenuUI.js'
 
 let instance = null
 
@@ -17,6 +19,8 @@ export default class UIManager {
 
     init() {
         this.towerSelectionUI = new TowerSelectionUI()
+        this.currencyCounterUI = new CurrencyCounterUI()
+        this.pauseMenuUI = new PauseMenuUI()
     }
 
     getUIElements() {

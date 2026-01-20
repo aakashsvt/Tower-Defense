@@ -1,11 +1,23 @@
+@import url('https://fonts.googleapis.com/css2?family=DynaPuff:wght@400..700&family=Happy+Monkey&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Koulen&family=Luckiest+Guy&display=swap');
+
 * {
     margin: 0;
     padding: 0;
+    box-sizing: border-box;
+    font-family: "Inter", sans-serif;
+    -webkit-user-select: none;
+    -khtml-user-select: none;
+    -moz-user-select: none;
+    -o-user-select: none;
+    user-select: none;
 }
 
 html,
 body {
     overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    font-family: "Inter", sans-serif;
 }
 
 .webgl {
@@ -13,21 +25,6 @@ body {
     top: 0;
     left: 0;
     outline: none;
-}
-
-/* Reset */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-/* Layout */
-body,
-html {
-    width: 100vw;
-    height: 100vh;
-    font-family: Arial, sans-serif;
 }
 
 .game-root {
@@ -40,13 +37,28 @@ html {
     justify-content: center;
 }
 
-.webgl {
+/* Currency Counter */
+.currency-counter {
     position: absolute;
-    top: 0;
-    left: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
+    top: 2%;
+    left: 2%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 8px 12px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    z-index: 2;
+    font-weight: 600;
+}
+
+.currency-counter__icon {
+    font-size: 18px;
+}
+
+.currency-counter__count {
+    font-size: 16px;
 }
 
 button {
@@ -56,13 +68,14 @@ button {
 
 /* Tower Menu */
 .tower-menu {
-    display: none; 
+    display: none;
     flex-direction: column;
     background: rgba(255, 255, 255, 0.95);
     border-radius: 0.75rem;
     padding: 1rem;
     max-width: 750px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    z-index: 2;
 }
 
 .tower-menu__title {
@@ -100,7 +113,9 @@ button {
 }
 
 /* Button-like div */
-.tower-card__btn {
+.tower-card__btn,
+.pause-btn,
+.restart-btn {
     padding: 0.5rem 1rem;
     border-radius: 0.5rem;
     background: #4a90e2;
@@ -113,8 +128,31 @@ button {
     width: 100%;
 }
 
-.tower-card__btn:hover {
+.tower-card__btn:hover,
+.pause-btn,
+.restart-btn {
     background: #357ab8;
+}
+
+.pause-screen {
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+}
+
+.pause-screen-menu {
+    position: absolute;
+    top: 2%;
+    right: 2%;
+    display: flex;
+    width: 15vw;
+    height: 2.7vw;
+    padding: 0.5rem;
+    gap: 0.5rem;
 }
 
 /* Responsive */
@@ -126,4 +164,26 @@ button {
         width: 90%;
         max-width: none;
     }
+}
+
+.css2d-card {
+    width: 140px;
+    padding: 10px;
+    background: rgba(30, 30, 30, 0.9);
+    color: white;
+    border-radius: 6px;
+    font-family: sans-serif;
+    text-align: center;
+    pointer-events: auto;
+}
+
+.css2d-card-title {
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.css2d-card-button {
+    padding: 6px 10px;
+    font-size: 13px;
+    cursor: pointer;
 }

@@ -5,7 +5,7 @@ import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
 export default class Archer {
     static enemies = []
 
-    constructor({ resourceName = "archer", position = { x: 0, y: 0, z: 0 }, scale = 0.25, attackRange = 4}) {
+    constructor({ resourceName = "archer", position = { x: 0, y: 0, z: 0 }, scale = 0.25, attackRange = 4 }) {
         this.experience = new Experience()
         this.scene = this.experience.scene
         this.resources = this.experience.resources
@@ -20,8 +20,8 @@ export default class Archer {
         this.fireInterval = 3000
         this.lastShot = 0
 
-        this.arrowSpeed = 36 * this.scale       
-        this.maxArrowLife = 3                  
+        this.arrowSpeed = 36 * this.scale
+        this.maxArrowLife = 3
 
         this.arrows = []
         this.loadedArrow = null
@@ -31,7 +31,7 @@ export default class Archer {
         this.setModel()
         this.setAnimation()
 
-        Archer.enemies = this.experience.world.getEnemies()
+        Archer.enemies = this.experience.world.enemySpawner.getEnemies()
     }
 
     setModel() {
@@ -180,7 +180,7 @@ export default class Archer {
 
     applyDamage(arrow) {
         const target = arrow.target
-        if (!target.isDead && target.health > 0) {
+        if (!target.isDying && target.health > 0) {
             target.takeDamage(this.attackDamage)
         }
         this.disposeArrow(arrow)

@@ -36,4 +36,13 @@ export default class Ground {
 
         this.scene.add(this.mesh)
     }
+
+    destroy() {
+        if (this.mesh) {
+            this.scene.remove(this.mesh)
+            this.geometry.dispose()
+            this.material.dispose()
+            this.mesh = null
+        }
+    }
 }

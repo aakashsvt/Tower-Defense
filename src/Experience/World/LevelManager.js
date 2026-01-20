@@ -15,4 +15,9 @@ export default class LevelManager {
     getLevelData() {
         return {levelData: this.levelData, movePath: this.movePath}
     }
+
+    reset() {
+        this.levelData = null
+        this.movePath = null
+    }
 }

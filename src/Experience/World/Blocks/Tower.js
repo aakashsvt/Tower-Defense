@@ -3,7 +3,7 @@ import Experience from '../../Experience.js'
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
 
 export default class Tower {
-    static allTowers = [] // store all created towers
+    static allTowers = []
 
     constructor({ position = { x: 0, z: 0 } }) {
         this.experience = new Experience()
@@ -13,10 +13,8 @@ export default class Tower {
 
         this.position = position
         this.resource = this.resources.items.tower
-
         this.setModel()
 
-        // store this tower for later batching
         Tower.allTowers.push(this)
     }
 
@@ -32,6 +30,11 @@ export default class Tower {
                 child.receiveShadow = true
             }
         })
+    }
+
+    setDefender(defender) {
+        this.defender = defender
+        console.log(this.defender);
     }
 
     static combineIntoInstancedMesh(scene) {
@@ -95,7 +98,24 @@ export default class Tower {
         Tower.allTowers = [] // clear memory
         return instancedMeshes
     }
-    // 🔹 Static method to batch all towers
+
+    destroy() {
+        if (this.model) {
+            this.scene.remove(this.model)
+            this.model.traverse((child) => {
+                if (child.isMesh) {
+                    child.geometry.dispose()
+                    if (child.material.map) child.material.map.dispose()
+                    child.material.dispose()
+                }
+            })
+            this.model = null
+        }
+    }
+
+    static reset() {
+        Tower.allTowers = []
+    }
 }
 
 

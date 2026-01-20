@@ -27,7 +27,7 @@ export default class Freeze {
         this.resource = this.resources.items[resourceName]
         this.setModel()
 
-        Freeze.enemies = this.experience.world.getEnemies()
+        Freeze.enemies = this.experience.world.enemySpawner.getEnemies();
     }
 
     setModel() {
@@ -114,7 +114,7 @@ export default class Freeze {
     applyFreeze(iceball) {
         const target = iceball.target
 
-        if (!target.isDead && target.health > 0) {
+        if (!target.isDying && target.health > 0) {
             target.freeze(this.freezeDuration)
         }
 

@@ -69,6 +69,8 @@ export default class Trees {
             grouped[tree.treeType].push(tree);
         });
 
+        const instancedMeshes = []
+
         Object.entries(grouped).forEach(([treeType, group]) => {
             const original = group[0].resource.scene;
             const mergedGeometry = mergeModelToSingleGeometry(original);
@@ -119,7 +121,10 @@ export default class Trees {
             instancedMesh.castShadow = true;
             instancedMesh.receiveShadow = true;
             scene.add(instancedMesh);
+            instancedMeshes.push(instancedMesh);
         });
+        
+        return instancedMeshes;
     }
 }
 function mergeModelToSingleGeometry(root) {

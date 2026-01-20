@@ -9,22 +9,22 @@ export default class Castle {
         this.scene = this.experience.scene
         this.resources = this.experience.resources
         this.time = this.experience.time
-        this.debug = this.experience.debug
-
+        this.eventEmitter = this.experience.eventEmitter
         this.position = position
-        console.log(this.position)
-        this.health = 100
-
-        // Debug
-        if (this.debug.active) {
-            this.debugFolder = this.debug.ui.addFolder('Castle')
-        }
-
+        this.health = 10
+        this.count = 0
         // Resource
         this.resource = this.resources.items.castle
 
         this.setModel()
         this.createHealthBar()
+        this.registerEvents()
+    }
+
+    registerEvents() {
+        this.eventEmitter.on('enemyReachedCastle', (damage, enemy) => {
+            this.takeDamage(damage)
+        })
     }
 
     setModel() {
@@ -71,7 +71,33 @@ export default class Castle {
         }
 
         if (this.health <= 0) {
-            // this.die();
+            this.die();
+        }
+    }
+
+    die() {
+        this.healthBar.setHealth(0)
+        this.experience.isGameOver = true
+        this.eventEmitter.trigger('gameOver')
+    }
+
+    destroy() {
+        this.eventEmitter.off('enemyReachedCastle', this.onEnemyReached)
+
+        if (this.healthBar && this.healthBar.dispose) {
+            this.healthBar.dispose()
+        }
+
+        if (this.model) {
+            this.scene.remove(this.model)
+            this.model.traverse((child) => {
+                if (child.isMesh) {
+                    child.geometry.dispose()
+                    if (child.material.map) child.material.map.dispose()
+                    child.material.dispose()
+                }
+            })
+            this.model = null
         }
     }
 }

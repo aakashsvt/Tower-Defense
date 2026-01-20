@@ -57,8 +57,8 @@ export default class HealthBar {
         const col = new THREE.Color(0x00ff00);
         col.lerp(new THREE.Color(0xff0000), 1 - hp);
         this.fg.material.color.copy(col);
-
-        this.group.visible = this.health > 0;
+        if(this.group) 
+            this.group.visible = this.health > 0;
     }
 
     addHealth(amount) {

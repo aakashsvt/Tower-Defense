@@ -5,22 +5,28 @@ import HealthBar from '../../Utils/HealthBar.js'
 import { angleDelta } from '../../Utils/CONSTANTS.js'
 
 export default class RedPantherEnemy {
-    constructor({ resourceName = 'redPantherModel', position = { x: 0, y: 0, z: 0 }, scale = 0.15, movePath, speed, levelData }) {
+    constructor({ position = { x: 0, y: 0, z: 0 }, scale = 0.15, movePath, speed, levelData }) {
         this.experience = new Experience()
         this.scene = this.experience.scene
         this.resources = this.experience.resources
         this.time = this.experience.time
         this.debug = this.experience.debug
+        this.eventEmitter = this.experience.eventEmitter
         this.speed = speed
         this.health = 100
+        this.damage = 1
+
         this.isDead = false
+        this.isDying = false
         this.isFrozen = false
+        this.hasReachedCastle = false
 
         if (this.debug.active) {
             this.debugFolder = this.debug.ui.addFolder('red panther enemy')
         }
 
-        this.resource = this.resources.items[resourceName]
+        this.resourceName = 'redPanther'
+        this.resource = this.resources.items[this.resourceName]
         this.setModel(position, scale)
         this.setAnimation()
         this.setInstance()
@@ -68,7 +74,7 @@ export default class RedPantherEnemy {
         this.health = Math.max(0, this.health);
 
         if (this.healthBar) {
-            this.healthBar.setHealth(this.health); // update UI
+            this.healthBar.setHealth(this.health);
         }
 
         if (this.health <= 0) {
@@ -92,16 +98,20 @@ export default class RedPantherEnemy {
 
     die() {
         this.playDeathAnimation()
-        this.isDead = true
+        this.isDying = true
     }
 
+
     dispose() {
-        // ✅ Dispose geometries & materials
+        if (!this.model) return
+        if (this.healthBar) {
+            this.healthBar.dispose()
+        }
+
         this.model.traverse((child) => {
             if (child.isMesh) {
                 if (child.geometry) child.geometry.dispose()
                 if (child.material) {
-                    // If material is an array
                     if (Array.isArray(child.material)) {
                         child.material.forEach((m) => {
                             if (m.map) m.map.dispose()
@@ -121,16 +131,13 @@ export default class RedPantherEnemy {
             }
         })
 
-        // ✅ Remove from scene
         this.scene.remove(this.model)
 
-        // ✅ Dispose animations
         if (this.animation && this.animation.mixer) {
             this.animation.mixer.stopAllAction()
             this.animation.mixer.uncacheRoot(this.model)
         }
 
-        // ✅ Clear references
         this.model = null
         this.resource = null
         this.animation = null
@@ -163,6 +170,8 @@ export default class RedPantherEnemy {
         const onFinish = (e) => {
             if (e.action === deathAnimation) {
                 this.animation.mixer.removeEventListener('finished', onFinish)
+                this.isDead = true
+                this.eventEmitter.trigger('enemyDied', [this])
                 this.dispose()
             }
         }
@@ -243,9 +252,11 @@ export default class RedPantherEnemy {
 
     updateMovement(dt) {
         if (this.currentSegment >= this.path.length - 1) {
-            if (!this.hasStartedAttack) {
+            if (!this.hasReachedCastle) {
                 this.animation.play('attack');
-                this.hasStartedAttack = true;
+                this.hasReachedCastle = true;
+                this.eventEmitter.trigger('enemyReachedCastle', [this.damage, this]);
+                this.dispose()
             }
             return;
         }
@@ -288,10 +299,10 @@ export default class RedPantherEnemy {
     }
 
     update() {
-        if (this.isFrozen) return
+        if (this.isFrozen || this.hasReachedCastle) return
         const dt = this.time.delta * 0.001;
 
-        if (!this.isFrozen && !this.isDead) {
+        if (!this.isFrozen && !this.isDying) {
             this.updateMovement(dt);
         }
 

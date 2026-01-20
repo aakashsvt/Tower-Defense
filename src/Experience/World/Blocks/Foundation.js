@@ -29,26 +29,26 @@ export default class Foundation {
 
     onFoundationClick(object) {
         if (!object || !object.userData.scriptInstance) return
-
+        
         this.eventEmitter.trigger(
             'foundationSelected',
             [object.userData.scriptInstance]
         )
     }
-    
+
     getTower() {
         return this.tower
     }
-    
+
     setTower(tower) {
         this.tower = tower
         this.model.visible = false
     }
-    
+
     setModel() {
         this.model = clone(this.resource.scene)
-        this.model.position.set(this.position.x, 0.1, this.position.z)
-        this.model.scale.set(0.007, 0.007, 0.006)
+        this.model.position.set(this.position.x, 0.05, this.position.z)
+        this.model.scale.setScalar(0.007)
         this.scene.add(this.model)
 
         this.model.traverse((child) => {
@@ -58,5 +58,23 @@ export default class Foundation {
                 child.receiveShadow = true
             }
         })
+    }
+
+    destroy() {
+        if (this.tower && this.tower.destroy) {
+            this.tower.destroy()
+        }
+
+        if (this.model) {
+            this.scene.remove(this.model)
+            this.model.traverse((child) => {
+                if (child.isMesh) {
+                    child.geometry.dispose()
+                    if (child.material.map) child.material.map.dispose()
+                    child.material.dispose()
+                }
+            })
+            this.model = null
+        }
     }
 }

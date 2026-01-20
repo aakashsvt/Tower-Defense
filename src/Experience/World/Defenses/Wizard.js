@@ -30,7 +30,7 @@ export default class Wizard {
         this.setModel()
         this.setAnimation()
 
-        Wizard.enemies = this.experience.world.getEnemies()
+        Wizard.enemies = this.experience.world.enemySpawner.getEnemies();
     }
 
     setModel() {
@@ -227,7 +227,7 @@ export default class Wizard {
 
     applyDamage(fireball) {
         const target = fireball.target
-        if (!target.isDead) target.takeDamage(this.attackDamage)
+        if (!target.isDying) target.takeDamage(this.attackDamage)
         this.disposeFireball(fireball)
     }
 

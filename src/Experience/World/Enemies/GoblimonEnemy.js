@@ -6,22 +6,27 @@ import HealthBar from '../../Utils/HealthBar.js'
 import { angleDelta } from '../../Utils/CONSTANTS.js'
 
 export default class GoblimonEnemy {
-    constructor({ resourceName = 'goblimon', position = { x: 0, y: 0, z: 0 }, scale = 0.15, movePath, speed, levelData }) {
+    constructor({ position = { x: 0, y: 0, z: 0 }, scale = 0.15, movePath, speed, levelData }) {
         this.experience = new Experience()
         this.scene = this.experience.scene
         this.resources = this.experience.resources
         this.time = this.experience.time
         this.debug = this.experience.debug
+        this.eventEmitter = this.experience.eventEmitter
         this.speed = speed
         this.health = 100
+        this.damage = 1
+
         this.isDead = false
+        this.isDying = false
         this.isFrozen = false
-        // Debug
+        this.hasReachedCastle = false
+
         if (this.debug.active) {
             this.debugFolder = this.debug.ui.addFolder('goblimon enemy')
         }
-
-        this.resource = this.resources.items[resourceName]
+        this.resourceName = 'goblimon'
+        this.resource = this.resources.items[this.resourceName]
         this.setModel(position, scale)
         this.setAnimation()
         this.setInstance()
@@ -58,7 +63,7 @@ export default class GoblimonEnemy {
         this.health = Math.max(0, this.health);
 
         if (this.healthBar) {
-            this.healthBar.setHealth(this.health); 
+            this.healthBar.setHealth(this.health);
         }
 
         if (this.health <= 0) {
@@ -82,10 +87,15 @@ export default class GoblimonEnemy {
 
     die() {
         this.playDeathAnimation()
-        this.isDead = true
+        this.isDying = true
     }
 
     dispose() {
+        if (!this.model) return
+        if (this.healthBar) {
+            this.healthBar.dispose()
+        }
+
         // ✅ Dispose geometries & materials
         this.model.traverse((child) => {
             if (child.isMesh) {
@@ -152,6 +162,8 @@ export default class GoblimonEnemy {
         const onFinish = (e) => {
             if (e.action === deathAnimation) {
                 this.animation.mixer.removeEventListener('finished', onFinish)
+                this.isDead = true
+                this.eventEmitter.trigger('enemyDied', [this])
                 this.dispose()
             }
         }
@@ -196,7 +208,7 @@ export default class GoblimonEnemy {
         this.animation.play = (name) => {
             const newAction = this.animation.actions[name]
             const oldAction = this.animation.actions.current
-            
+
             if (newAction && newAction !== oldAction) {
                 newAction.reset()
                 newAction.play()
@@ -249,9 +261,11 @@ export default class GoblimonEnemy {
 
     updateMovement(dt) {
         if (this.currentSegment >= this.path.length - 1) {
-            if (!this.hasStartedAttack) {
+            if (!this.hasReachedCastle) {
                 this.animation.play('play_arrowspecial01');
-                this.hasStartedAttack = true;
+                this.hasReachedCastle = true;
+                this.eventEmitter.trigger('enemyReachedCastle', [this.damage, this]);
+                this.dispose()
             }
             return;
         }
@@ -294,10 +308,10 @@ export default class GoblimonEnemy {
     }
 
     update() {
-        if (this.isFrozen) return
+        if (this.isFrozen || this.hasReachedCastle) return
         const dt = this.time.delta * 0.001;
 
-        if (!this.isFrozen && !this.isDead) {
+        if (!this.isFrozen && !this.isDying) {
             this.updateMovement(dt);
         }
 

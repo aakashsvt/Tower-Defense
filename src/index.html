@@ -10,6 +10,9 @@
 
 <body>
     <main class="game-root">
+        <div class="currency-counter">
+            <div class="currency-counter__count">0</div>
+        </div>
         <!-- Tower Selection Menu -->
         <div class="tower-menu">
             <div class="tower-menu__title">Select a Tower</div>
@@ -27,7 +30,7 @@
                     <button class="tower-card__btn" data-tower="cannon">Build Tower</button>
                 </div>
 
-                <!-- X-Bow Tower -->
+                <!-- Archer Tower -->
                 <div class="tower-card">
                     <div class="tower-card__name">Archer Tower</div>
                     <button class="tower-card__btn" data-tower="archer">Build Tower</button>
@@ -39,9 +42,15 @@
                 </div>
             </div>
         </div>
-    </main>
 
-    <canvas class="webgl" aria-hidden="true"></canvas>
+        <div class="pause-screen">
+            <div class="pause-screen-menu">
+                <button class="pause-btn">Pause</button>
+                <button class="restart-btn">Restart</button>
+            </div>
+        </div>
+    </main>
+    <canvas class="webgl"></canvas>
     <script type="module" src="./script.js"></script>
 </body>
 
