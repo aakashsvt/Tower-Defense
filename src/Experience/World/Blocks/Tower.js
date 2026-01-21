@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import Experience from '../../Experience.js'
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
+import TowerUpgradeUI from '../../UI/TowerUpgradeUI.js'
 
 export default class Tower {
     static allTowers = []
@@ -10,11 +11,12 @@ export default class Tower {
         this.scene = this.experience.scene
         this.resources = this.experience.resources
         this.debug = this.experience.debug
-
+        this.type = 'tower'
+        this.level = 1
         this.position = position
         this.resource = this.resources.items.tower
         this.setModel()
-
+        this.createUpgradeUI()
         Tower.allTowers.push(this)
     }
 
@@ -28,13 +30,44 @@ export default class Tower {
             if (child instanceof THREE.Mesh) {
                 child.castShadow = true
                 child.receiveShadow = true
+                child.userData.scriptInstance = this
             }
         })
     }
 
     setDefender(defender) {
         this.defender = defender
-        console.log(this.defender);
+    }
+
+    onTowerClick() {
+        this.showUpgradeUI()
+    }
+
+    createUpgradeUI() {
+        this.upgradeUI = new TowerUpgradeUI({
+            title: 'Tower',
+            buttonText: 'Upgrade',
+            onClick: () => {
+                this.level++
+                this.upgradeTower(this.level)
+                this.hideUpgradeUI()
+            }
+        })
+        this.upgradeUI.attachTo(this.model)
+        this.upgradeUI.setVisible(false)
+    }
+
+    showUpgradeUI() {
+        this.upgradeUI.setVisible(true, this.defender)
+    }
+
+    hideUpgradeUI() {
+        this.upgradeUI.setVisible(false)
+    }
+
+    upgradeTower(level) {
+        this.defender.upgrade(level)
+        this.hideUpgradeUI()
     }
 
     static combineIntoInstancedMesh(scene) {
@@ -110,6 +143,7 @@ export default class Tower {
                 }
             })
             this.model = null
+            this.upgradeUI.destroy()
         }
     }
 

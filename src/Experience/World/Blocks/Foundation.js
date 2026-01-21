@@ -11,7 +11,7 @@ export default class Foundation {
         this.debug = this.experience.debug
         this.eventEmitter = this.experience.eventEmitter
         this.position = position
-
+        this.type = 'foundation'
         // Debug
         if (this.debug.active) {
             this.debugFolder = this.debug.ui.addFolder('Foundation')
@@ -29,7 +29,7 @@ export default class Foundation {
 
     onFoundationClick(object) {
         if (!object || !object.userData.scriptInstance) return
-        
+
         this.eventEmitter.trigger(
             'foundationSelected',
             [object.userData.scriptInstance]

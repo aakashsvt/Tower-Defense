@@ -52,8 +52,11 @@ export default class RaycastManager {
         const intersects = this.raycaster.intersectObjects(this.targets);
 
         if (intersects[0]) {
-            intersects[0].object.userData.scriptInstance.onFoundationClick(intersects[0].object)
-            // console.log(intersects[0].object.userData.scriptInstance)
+            if (intersects[0].object.userData.scriptInstance.type === 'foundation') {
+                intersects[0].object.userData.scriptInstance.onFoundationClick(intersects[0].object)
+            } else if (intersects[0].object.userData.scriptInstance.type === 'tower') {
+                intersects[0].object.userData.scriptInstance.onTowerClick(intersects[0].object)
+            }
         }
     }
 
@@ -78,6 +81,10 @@ export default class RaycastManager {
     unregister(object3D) {
         const index = this.targets.indexOf(object3D)
         if (index !== -1) this.targets.splice(index, 1)
+    }
+    
+    reset() {
+        this.targets = []
     }
 
     setTargets(targets) {

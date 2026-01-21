@@ -2,21 +2,23 @@ import * as THREE from 'three'
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
 import Experience from '../../Experience.js'
 import gsap from 'gsap'
+import { DefenderLevelDataConfig } from '../../../../static/Configs/DefenderLevelDataConfig.js'
 
 export default class Freeze {
     static enemies = []
-    constructor({resourceName = 'freeze1', position = { x: 0, y: 0, z: 0 }, scale = 0.25, attackRange = 4}) {
+    constructor({resourceName = 'freeze1', position = { x: 0, y: 0, z: 0 }}) {
         this.experience = new Experience()
         this.scene = this.experience.scene
         this.resources = this.experience.resources
         this.time = this.experience.time
-
+        this.type = 'freeze'
+        
         this.position = position
-        this.scale = scale
-        this.range = attackRange
+        this.scale = 0.25
+        this.level = 0
+        
+        this.upgrade(1)
 
-        this.freezeDuration = 1000
-        this.iceballInterval = 2000
         this.lastShot = 0
 
         this.iceballSpeed = 20 * this.scale
@@ -28,6 +30,25 @@ export default class Freeze {
         this.setModel()
 
         Freeze.enemies = this.experience.world.enemySpawner.getEnemies();
+    }
+
+    upgrade(level) {
+        this.level = level
+        const stats = DefenderLevelDataConfig[this.type][level]
+        if (stats) {
+            const oldRange = this.range
+            const oldDuration = this.duration
+            const oldCooldown = this.cooldown
+
+            this.range = stats.range
+            this.duration = stats.duration
+            this.cooldown = stats.cooldown
+
+            console.log(`[Freeze] Upgraded to level ${level}`)
+            console.log(`Range: ${oldRange} -> ${this.range}`)
+            console.log(`Duration: ${oldDuration} -> ${this.duration}`)
+            console.log(`Cooldown: ${oldCooldown} -> ${this.cooldown}`)
+        }
     }
 
     setModel() {
@@ -115,7 +136,7 @@ export default class Freeze {
         const target = iceball.target
 
         if (!target.isDying && target.health > 0) {
-            target.freeze(this.freezeDuration)
+            target.freeze(this.duration)
         }
 
         this.createFreezeSplash(iceball.mesh.position, "air")
@@ -149,7 +170,7 @@ export default class Freeze {
 
             const d = splash.position.distanceTo(enemy.model.position)
             if (d <= radius) {
-                enemy.freeze(this.freezeDuration)
+                enemy.freeze(this.duration)
             }
         })
 
@@ -192,7 +213,7 @@ export default class Freeze {
         const now = performance.now()
         const target = this.getNearestEnemy()
 
-        if (target && now - this.lastShot > this.iceballInterval) {
+        if (target && now - this.lastShot > this.cooldown) {
             this.spawnIceball(target)
             this.lastShot = now
         }

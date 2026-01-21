@@ -167,23 +167,67 @@ button {
 }
 
 .css2d-card {
-    width: 140px;
-    padding: 10px;
-    background: rgba(30, 30, 30, 0.9);
-    color: white;
-    border-radius: 6px;
+    width: 120px;
+    background: #2b2b2b;
+    color: #fff;
+    border-radius: 10px;
     font-family: sans-serif;
-    text-align: center;
+    position: relative;
     pointer-events: auto;
+    padding-bottom: 8px;
+}
+
+.css2d-card-close {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: none;
+    background: #3a3a3a;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.css2d-card-header {
+    background: #3a3a3a;
+    padding: 6px;
+    text-align: center;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
 }
 
 .css2d-card-title {
-    font-size: 14px;
-    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 600;
 }
 
-.css2d-card-button {
-    padding: 6px 10px;
-    font-size: 13px;
+.css2d-card-body {
+    padding: 4px 10px;
+    font-size: 10px;
+}
+
+.stat {
+    display: grid;
+    grid-template-columns: auto 6px 1fr;
+    gap: 4px;
+    margin-bottom: 4px;
+}
+
+.stat .value {
+    text-align: right;
+}
+
+.css2d-card-upgrade {
+    display: block;
+    margin: 6px auto 0;
+    padding: 4px 7px;
+    font-size: 10px;
+    border-radius: 6px;
+    border: none;
+    background: #555;
+    color: #fff;
     cursor: pointer;
 }

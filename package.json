@@ -15,6 +15,7 @@
     "gsap": "^3.13.0",
     "lil-gui": "^0.19.2",
     "three": "^0.166.1",
-    "three-particle-fire": "^0.1.0"
+    "three-particle-fire": "^0.1.0",
+    "troika-three-text": "^0.52.4"
   }
 }

@@ -2,25 +2,24 @@ import * as THREE from "three";
 import Experience from "../../Experience.js";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import gsap from "gsap";
+import { DefenderLevelDataConfig } from '../../../../static/Configs/DefenderLevelDataConfig.js'
 
 export default class Cannon {
     static enemies = [];
 
-    constructor({resourceName = "cannon", position = { x: 0, y: 0, z: 0 }, scale = 0.3, attackRange = 3,}) {
+    constructor({resourceName = "cannon", position = { x: 0, y: 0, z: 0 }}) {
         this.experience = new Experience();
         this.scene = this.experience.scene;
         this.resources = this.experience.resources;
         this.time = this.experience.time;
         this.debug = this.experience.debug;
-
+        this.type = 'cannon'
+        
         this.position = position;
-        this.scale = scale;
-        this.range = attackRange;
+        this.scale = 0.3;
+        this.level = 0;
+        this.upgrade(1);
 
-        this.attackDamage = 15;
-        this.splashRange = 2;
-
-        this.shotInterval = 2500;
         this.shotDelay = 800;
         this.lastShot = performance.now() + this.shotDelay;
 
@@ -32,6 +31,28 @@ export default class Cannon {
         this.setModel();
 
         Cannon.enemies = this.experience.world.enemySpawner.getEnemies()
+    }
+
+    upgrade(level) {
+        this.level = level;
+        const stats = DefenderLevelDataConfig[this.type][level]
+        if (stats) {
+            const oldRange = this.range
+            const oldDamage = this.damage
+            const oldRadius = this.radius
+            const oldCooldown = this.cooldown
+
+            this.range = stats.range;
+            this.damage = stats.damage;
+            this.radius = stats.radius;
+            this.cooldown = stats.cooldown;
+            
+            console.log(`[Cannon] Upgraded to level ${level}`)
+            console.log(`Range: ${oldRange} -> ${this.range}`)
+            console.log(`Damage: ${oldDamage} -> ${this.damage}`)
+            console.log(`Radius: ${oldRadius} -> ${this.radius}`)
+            console.log(`Cooldown: ${oldCooldown} -> ${this.cooldown}`)
+        }
     }
 
     setModel() {
@@ -135,8 +156,8 @@ export default class Cannon {
     applySplashDamage(hitPos) {
         Cannon.enemies.forEach((enemy) => {
             if (!enemy.model || enemy.isDying) return;
-            if (enemy.model.position.distanceTo(hitPos) <= this.splashRange) {
-                enemy.takeDamage(this.attackDamage);
+            if (enemy.model.position.distanceTo(hitPos) <= this.radius) {
+                enemy.takeDamage(this.damage);
             }
         });
     }
@@ -153,7 +174,6 @@ export default class Cannon {
                 nearest = e;
             }
         });
-
         return nearest;
     }
 
@@ -169,7 +189,7 @@ export default class Cannon {
         const now = performance.now();
         const target = this.getNearestEnemy();
 
-        if (target && now - this.lastShot > this.shotInterval) {
+        if (target && now - this.lastShot > this.cooldown) {
             this.spawnSphere(target);
             this.lastShot = now;
         }

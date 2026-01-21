@@ -10,6 +10,7 @@ import TowerBuilder from './Systems/TowerBuilder.js'
 import DefenderSpawner from './Systems/DefenderSpawner.js'
 import EnemySpawner from './Systems/EnemySpawner.js'
 import WavesManager from './Systems/WavesManager.js'
+import TextHandler from '../Utils/TextHandler.js'
 
 export default class World {
     constructor() {
@@ -45,6 +46,7 @@ export default class World {
             }
         }
 
+        if(!this.textHandler) this.textHandler = new TextHandler()
         if (!this.towerBuilder) this.towerBuilder = new TowerBuilder()
         if (!this.defenderSpawner) this.defenderSpawner = new DefenderSpawner()
 
@@ -64,6 +66,8 @@ export default class World {
         if (this.defenderSpawner) this.defenderSpawner.reset()
         if (this.towerBuilder) this.towerBuilder.reset()
         if (this.wavesManager) this.wavesManager.reset()
+        if (this.raycastManager) this.raycastManager.reset()
+        
         if (this.experience.currencyManager) this.experience.currencyManager.reset()
         Tower.reset()
 

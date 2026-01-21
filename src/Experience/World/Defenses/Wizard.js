@@ -1,23 +1,24 @@
 import * as THREE from 'three'
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
 import Experience from '../../Experience.js'
-import gsap from 'gsap'
+import { DefenderLevelDataConfig } from '../../../../static/Configs/DefenderLevelDataConfig.js'
 
 export default class Wizard {
     static enemies = []
 
-    constructor({ resourceName = 'wizard', position = { x: 0, y: 0, z: 0 }, scale = 0.25, attackRange = 4 }) {
+    constructor({ resourceName = 'wizard', position = { x: 0, y: 0, z: 0 } }) {
         this.experience = new Experience()
         this.scene = this.experience.scene
         this.resources = this.experience.resources
         this.time = this.experience.time
+        this.type = 'wizard'
 
         this.position = position
-        this.scale = scale
-        this.range = attackRange
+        this.scale = 0.25
+        this.level = 0
+        
+        this.upgrade(1)
 
-        this.attackDamage = 10
-        this.fireballInterval = 2000
         this.lastShot = 0
 
         this.fireballSpeed = 20 * this.scale
@@ -31,6 +32,25 @@ export default class Wizard {
         this.setAnimation()
 
         Wizard.enemies = this.experience.world.enemySpawner.getEnemies();
+    }
+
+    upgrade(level) {
+        this.level = level
+        const stats = DefenderLevelDataConfig[this.type][level]
+        if (stats) {
+            const oldRange = this.range
+            const oldDamage = this.damage
+            const oldCooldown = this.cooldown
+
+            this.range = stats.range
+            this.damage = stats.damage
+            this.cooldown = stats.cooldown
+
+            console.log(`[Wizard] Upgraded to level ${level}`)
+            console.log(`Range: ${oldRange} -> ${this.range}`)
+            console.log(`Damage: ${oldDamage} -> ${this.damage}`)
+            console.log(`Cooldown: ${oldCooldown} -> ${this.cooldown}`)
+        }
     }
 
     setModel() {
@@ -227,7 +247,7 @@ export default class Wizard {
 
     applyDamage(fireball) {
         const target = fireball.target
-        if (!target.isDying) target.takeDamage(this.attackDamage)
+        if (!target.isDying) target.takeDamage(this.damage)
         this.disposeFireball(fireball)
     }
 
@@ -267,7 +287,7 @@ export default class Wizard {
             )
 
             const now = performance.now()
-            if (now - this.lastShot > this.fireballInterval) {
+            if (now - this.lastShot > this.cooldown) {
                 this.spawnFireball(target)
                 this.lastShot = now
             }

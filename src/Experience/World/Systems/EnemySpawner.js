@@ -103,7 +103,6 @@ export default class EnemySpawner {
 
     reset() {
         EnemySpawner.enemies.forEach(enemy => {
-            console.log('disposing enemy', enemy)
             if (enemy.dispose) enemy.dispose()
         })
         EnemySpawner.enemies = []

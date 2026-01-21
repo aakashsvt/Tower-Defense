@@ -1,23 +1,25 @@
 import * as THREE from "three"
 import Experience from "../../Experience.js"
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
+import { DefenderLevelDataConfig } from '../../../../static/Configs/DefenderLevelDataConfig.js'
 
 export default class Archer {
     static enemies = []
 
-    constructor({ resourceName = "archer", position = { x: 0, y: 0, z: 0 }, scale = 0.25, attackRange = 4 }) {
+    constructor({ resourceName = "archer", position = { x: 0, y: 0, z: 0 }}) {
         this.experience = new Experience()
         this.scene = this.experience.scene
         this.resources = this.experience.resources
         this.time = this.experience.time
         this.debug = this.experience.debug
-
+        this.type = 'archer'
+        
         this.position = position
-        this.scale = scale
-        this.range = attackRange
+        this.scale = 0.25
+        this.level = 0
+        
+        this.upgrade(1)
 
-        this.attackDamage = 5
-        this.fireInterval = 3000
         this.lastShot = 0
 
         this.arrowSpeed = 36 * this.scale
@@ -32,6 +34,25 @@ export default class Archer {
         this.setAnimation()
 
         Archer.enemies = this.experience.world.enemySpawner.getEnemies()
+    }
+
+    upgrade(level) {
+        this.level = level
+        if (DefenderLevelDataConfig[this.type] && DefenderLevelDataConfig[this.type][level]) {
+            const oldRange = this.range
+            const oldDamage = this.damage
+            const oldCooldown = this.cooldown
+
+            const data = DefenderLevelDataConfig[this.type][level]
+            this.range = data.range
+            this.damage = data.damage
+            this.cooldown = data.cooldown
+
+            console.log(`[Archer] Upgraded to level ${level}`)
+            console.log(`Range: ${oldRange} -> ${this.range}`)
+            console.log(`Damage: ${oldDamage} -> ${this.damage}`)
+            console.log(`Cooldown: ${oldCooldown} -> ${this.cooldown}`)
+        }
     }
 
     setModel() {
@@ -64,7 +85,7 @@ export default class Archer {
         const attack = this.animation.actions.attack
         attack.clampWhenFinished = true
         attack.loop = THREE.LoopOnce
-        attack.setDuration(this.fireInterval / 1000)
+        attack.setDuration(this.cooldown / 1000)
 
         this.animation.mixer.addEventListener("finished", e => {
             if (e.action === attack) {
@@ -96,7 +117,7 @@ export default class Archer {
         this.loadedArrow = this.createArrow(target, true)
         this.pendingTarget = target
 
-        const delay = this.fireInterval * 0.5
+        const delay = this.cooldown * 0.5
         setTimeout(() => {
             if (this.loadedArrow) {
                 this.loadedArrow.fired = true
@@ -181,7 +202,7 @@ export default class Archer {
     applyDamage(arrow) {
         const target = arrow.target
         if (!target.isDying && target.health > 0) {
-            target.takeDamage(this.attackDamage)
+            target.takeDamage(this.damage)
         }
         this.disposeArrow(arrow)
     }
@@ -238,7 +259,7 @@ export default class Archer {
             )
 
             const now = this.time.elapsed
-            if (now - this.lastShot > this.fireInterval) {
+            if (now - this.lastShot > this.cooldown) {
                 this.spawnArrow(target)
                 this.lastShot = now
             }

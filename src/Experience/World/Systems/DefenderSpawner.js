@@ -18,7 +18,6 @@ export default class DefenderSpawner {
     }
 
     spawnDefender(foundation, towerType) {
-        console.log('Spawning Defender at:', foundation.position, towerType)
         if (!foundation || !foundation.tower) return
 
         let defender
@@ -46,7 +45,6 @@ export default class DefenderSpawner {
     }
 
     spawnWizard(tower) {
-        console.log('Spawning Wizard at:', tower.position)
         const wizard = new Wizard({
             position: {
                 x: tower.position.x,

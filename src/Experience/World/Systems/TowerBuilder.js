@@ -1,5 +1,5 @@
 import Experience from "../../Experience"
-import CSS2DCardUI from "../../Utils/CDD2DCardUI.js"
+import CSS2DCardUI from "../../UI/TowerUpgradeUI.js"
 import { TOWER_TYPES } from "../../Utils/CONSTANTS.js"
 import Tower from "../../World/Blocks/Tower.js"
 
@@ -48,16 +48,7 @@ export default class TowerBuilder {
         })
         foundation.setTower(tower)
         this.towers.push(tower)
-        // this.experience.world.raycastManager.targets.push()
-        console.log('Wizard Tower Built at:', tower.position)
-        const cardUI = new CSS2DCardUI({
-            title: 'Tower',
-            buttonText: 'Upgrade',
-            onClick: () => {
-                console.log('Clicked')
-            }
-        })
-        cardUI.attachTo(tower.model)
+        this.experience.world.raycastManager.register(tower.model)
     }
 
     buildCannonTower(foundation) {
@@ -67,7 +58,7 @@ export default class TowerBuilder {
         })
         foundation.setTower(tower)
         this.towers.push(tower)
-        // this.experience.world.raycastManager.targets.push()
+        this.experience.world.raycastManager.register(tower.model)
     }
 
     buildArcherTower(foundation) {
@@ -77,7 +68,7 @@ export default class TowerBuilder {
         })
         foundation.setTower(tower)
         this.towers.push(tower)
-        // this.experience.world.raycastManager.targets.push()
+        this.experience.world.raycastManager.register(tower.model)
     }
 
     buildFreezeTower(foundation) {
@@ -87,7 +78,7 @@ export default class TowerBuilder {
         })
         foundation.setTower(tower)
         this.towers.push(tower)
-        // this.experience.world.raycastManager.targets.push()
+        this.experience.world.raycastManager.register(tower.model)
     }
 
     reset() {
