@@ -76,6 +76,13 @@ button {
     max-width: 750px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     z-index: 2;
+    position: relative;
+}
+
+.close-btn-tower-menu {
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
 }
 
 .tower-menu__title {
@@ -115,10 +122,10 @@ button {
 /* Button-like div */
 .tower-card__btn,
 .pause-btn,
-.restart-btn {
+.restart-btn,
+.css2d-card-upgrade {
     padding: 0.5rem 1rem;
     border-radius: 0.5rem;
-    background: #4a90e2;
     color: white;
     font-size: 0.9rem;
     cursor: pointer;
@@ -128,9 +135,20 @@ button {
     width: 100%;
 }
 
-.tower-card__btn:hover,
+.tower-card__btn,
 .pause-btn,
-.restart-btn {
+.restart-btn,
+.css2d-card-upgrade,
+.wave-ready-btn {
+    font-weight: bold;
+    background: #4a90e2;
+}
+
+.tower-card__btn:hover,
+.pause-btn:hover,
+.restart-btn:hover,
+.css2d-card-upgrade:hover,
+.wave-ready-btn:hover {
     background: #357ab8;
 }
 
@@ -167,67 +185,116 @@ button {
 }
 
 .css2d-card {
-    width: 120px;
-    background: #2b2b2b;
-    color: #fff;
-    border-radius: 10px;
-    font-family: sans-serif;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    /* min-width: 180px; */
+    font-family: 'Inter', sans-serif;
     position: relative;
     pointer-events: auto;
-    padding-bottom: 8px;
 }
 
 .css2d-card-close {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+}
+
+.css2d-card-close,
+.close-btn-tower-menu {
     position: absolute;
-    top: -10px;
-    right: -10px;
-    width: 22px;
-    height: 22px;
+    top: 0%;
+    right: 0%;
+    transform: translate(50%, -50%);
+    background: #ef4444;
+    color: white;
     border-radius: 50%;
-    border: none;
-    background: #3a3a3a;
-    color: #fff;
-    font-size: 14px;
+    font-weight: bold;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .css2d-card-header {
-    background: #3a3a3a;
-    padding: 6px;
-    text-align: center;
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
+    border-bottom: 1px solid #eee;
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    display: flex;
+    justify-content: center;
 }
 
 .css2d-card-title {
-    font-size: 11px;
-    font-weight: 600;
+    font-weight: bold;
+    font-size: 14px;
+    color: #111;
 }
 
-.css2d-card-body {
-    padding: 4px 10px;
-    font-size: 10px;
-}
-
-.stat {
-    display: grid;
-    grid-template-columns: auto 6px 1fr;
-    gap: 4px;
+.css2d-card-body .stat {
+    display: flex;
+    justify-content: center;
+    font-size: 12px;
+    color: #555;
     margin-bottom: 4px;
+    gap: 3px;
 }
 
-.stat .value {
-    text-align: right;
+.css2d-card-body .stat .value {
+    font-weight: bold;
+    color: #111;
 }
 
-.css2d-card-upgrade {
-    display: block;
-    margin: 6px auto 0;
-    padding: 4px 7px;
-    font-size: 10px;
-    border-radius: 6px;
-    border: none;
-    background: #555;
-    color: #fff;
+.css2d-card-upgrade,
+.wave-ready-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 6px;
+    color: white;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
     cursor: pointer;
+}
+
+.wave-indicator {
+    position: relative;
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.9);
+    color: rgb(0, 0, 0);
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: bold;
+    pointer-events: auto;
+    white-space: nowrap;
+}
+
+.stat-upgrade-value {
+    color: #22c55e;
+    font-weight: bold;
+}
+
+.castle-health {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 10px;
+    font-family: sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    pointer-events: none;
+}
+
+.castle-heart {
+    width: 20px;
+    height: 20px;
+    object-fit: cover;
+}
+
+.castle-health-value {
+    color: #000000;
+    font-size: 20px;
+    font-weight: bold;
 }

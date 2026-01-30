@@ -46,7 +46,7 @@ export default class World {
             }
         }
 
-        if(!this.textHandler) this.textHandler = new TextHandler()
+        if (!this.textHandler) this.textHandler = new TextHandler()
         if (!this.towerBuilder) this.towerBuilder = new TowerBuilder()
         if (!this.defenderSpawner) this.defenderSpawner = new DefenderSpawner()
 
@@ -67,7 +67,7 @@ export default class World {
         if (this.towerBuilder) this.towerBuilder.reset()
         if (this.wavesManager) this.wavesManager.reset()
         if (this.raycastManager) this.raycastManager.reset()
-        
+        if (this.uiManager) this.uiManager.reset()
         if (this.experience.currencyManager) this.experience.currencyManager.reset()
         Tower.reset()
 

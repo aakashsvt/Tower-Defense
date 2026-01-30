@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 import Experience from '../../Experience.js'
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
-import HealthBar from '../../Utils/HealthBar.js'
+import CastleHealthUI from '../../UI/CastleHealthUI.js'
+import { CASTLE_HEALTH } from '../../../../static/Configs/GameConfig.js'
 
 export default class Castle {
     constructor({ position = { x: 0, z: 0 } }) {
@@ -11,7 +12,7 @@ export default class Castle {
         this.time = this.experience.time
         this.eventEmitter = this.experience.eventEmitter
         this.position = position
-        this.health = 10
+        this.health = CASTLE_HEALTH
         this.count = 0
         // Resource
         this.resource = this.resources.items.castle
@@ -22,9 +23,13 @@ export default class Castle {
     }
 
     registerEvents() {
-        this.eventEmitter.on('enemyReachedCastle', (damage, enemy) => {
+        this.eventEmitter.on('enemyReachedCastle.castle', (damage, enemy) => {
             this.takeDamage(damage)
         })
+    }
+
+    unregisterEvents() {
+        this.eventEmitter.off('enemyReachedCastle.castle')
     }
 
     setModel() {
@@ -43,31 +48,24 @@ export default class Castle {
     }
 
     createHealthBar() {
-        this.healthBar = new HealthBar({
-            maxHealth: this.health,
-            camera: this.experience.camera.instance,
-            scene: this.scene,
-            target: this.model,
-            offset: new THREE.Vector3(-2, 4, 0),
-            scale: 2
-        });
-
-        this.healthBar.setHealth(this.health);
-        this.healthBar.updateHealthBarUI();
+        this.healthUI = new CastleHealthUI()
+        this.healthUI.attachTo(this.model, { x: -2, y: 4, z: 0 })
+        this.healthUI.setHealth(this.health)
     }
 
     updateHealthBarUI() {
-        if (this.healthBar) {
-            this.healthBar.setHealth(this.health)
+        if (this.healthUI) {
+            this.healthUI.setHealth(this.health)
         }
     }
 
     takeDamage(damage) {
         this.health -= damage;
         this.health = Math.max(0, this.health);
-
-        if (this.healthBar) {
-            this.healthBar.setHealth(this.health);
+        
+        if (this.healthUI) {
+            console.log('Castle took damage:', damage)
+            this.healthUI.setHealth(this.health);
         }
 
         if (this.health <= 0) {
@@ -76,16 +74,16 @@ export default class Castle {
     }
 
     die() {
-        this.healthBar.setHealth(0)
+        this.healthUI.setHealth(0)
         this.experience.isGameOver = true
         this.eventEmitter.trigger('gameOver')
+        console.log('Castle has been destroyed!')
     }
 
     destroy() {
-        this.eventEmitter.off('enemyReachedCastle', this.onEnemyReached)
-
-        if (this.healthBar && this.healthBar.dispose) {
-            this.healthBar.dispose()
+        this.unregisterEvents()
+        if (this.healthUI && this.healthUI.dispose) {
+            this.healthUI.destroy()
         }
 
         if (this.model) {
@@ -98,6 +96,7 @@ export default class Castle {
                 }
             })
             this.model = null
+            this.healthUI.destroy()
         }
     }
 }

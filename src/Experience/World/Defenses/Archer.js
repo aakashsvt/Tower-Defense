@@ -36,22 +36,35 @@ export default class Archer {
         Archer.enemies = this.experience.world.enemySpawner.getEnemies()
     }
 
+    getRangeData() {
+        const config = DefenderLevelDataConfig[this.type]
+        if (!config) return { current: this.range, next: null }
+
+        const currentStats = config[this.level]
+        const nextStats = config[this.level + 1]
+
+        return {
+            current: currentStats ? currentStats.range : this.range,
+            next: nextStats ? nextStats.range : null
+        }
+    }
+
     upgrade(level) {
         this.level = level
         if (DefenderLevelDataConfig[this.type] && DefenderLevelDataConfig[this.type][level]) {
             const oldRange = this.range
             const oldDamage = this.damage
-            const oldCooldown = this.cooldown
+            const oldCooldown = this.cooldown 
 
             const data = DefenderLevelDataConfig[this.type][level]
             this.range = data.range
             this.damage = data.damage
-            this.cooldown = data.cooldown
+            this.cooldown = data.cooldown * 1000
 
-            console.log(`[Archer] Upgraded to level ${level}`)
-            console.log(`Range: ${oldRange} -> ${this.range}`)
-            console.log(`Damage: ${oldDamage} -> ${this.damage}`)
-            console.log(`Cooldown: ${oldCooldown} -> ${this.cooldown}`)
+            // console.log(`[Archer] Upgraded to level ${level}`)
+            // console.log(`Range: ${oldRange} -> ${this.range}`)
+            // console.log(`Damage: ${oldDamage} -> ${this.damage}`)
+            // console.log(`Cooldown: ${oldCooldown} -> ${this.cooldown}`)
         }
     }
 

@@ -34,6 +34,11 @@ export default class EnemySpawner {
         })
     }
 
+    unregisterEvents() {
+        this.eventEmitter.off('enemyDied')
+        this.eventEmitter.off('enemyReachedCastle')
+    }
+
     spawnEnemy(enemyType) {
         if (!enemyType) return
 
@@ -106,5 +111,6 @@ export default class EnemySpawner {
             if (enemy.dispose) enemy.dispose()
         })
         EnemySpawner.enemies = []
+        // this.unregisterEvents()
     }
 }

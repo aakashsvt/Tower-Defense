@@ -1,5 +1,4 @@
 import Experience from "../../Experience"
-import CSS2DCardUI from "../../UI/TowerUpgradeUI.js"
 import { TOWER_TYPES } from "../../Utils/CONSTANTS.js"
 import Tower from "../../World/Blocks/Tower.js"
 

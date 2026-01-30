@@ -103,11 +103,6 @@ export default [
         path: 'models/Defenders/wizard.glb'
     },
     {
-        name: 'waterNormalTexture',
-        type: 'texture',
-        path: 'textures/water/water-normals.jpg'
-    },
-    {
         name: 'cannon',
         type: 'gltfModel',
         path: 'models/Defenses/cannon.glb'
@@ -126,25 +121,5 @@ export default [
         name: 'arrow',
         type: 'gltfModel',
         path: 'models/Defenses/arrow.glb'
-    },
-    {
-        name: 'wizardTowerSprite',
-        type: 'texture',
-        path: 'textures/towerSprites/wizard-tower.png'
-    },
-    {
-        name: 'freezeTowerSprite',
-        type: 'texture',
-        path: 'textures/towerSprites/freeze-tower.png'
-    },
-    {
-        name: 'cannonTowerSprite',
-        type: 'texture',
-        path: 'textures/towerSprites/cannon-tower.png'
-    },
-    {
-        name: 'archerTowerSprite',
-        type: 'texture',
-        path: 'textures/towerSprites/archer-tower.png'
     },
 ]

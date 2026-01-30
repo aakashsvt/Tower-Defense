@@ -33,25 +33,38 @@ export default class Cannon {
         Cannon.enemies = this.experience.world.enemySpawner.getEnemies()
     }
 
+    getRangeData() {
+        const config = DefenderLevelDataConfig[this.type]
+        if (!config) return { current: this.range, next: null }
+
+        const currentStats = config[this.level]
+        const nextStats = config[this.level + 1]
+
+        return {
+            current: currentStats ? currentStats.range : this.range,
+            next: nextStats ? nextStats.range : null
+        }
+    }
+
     upgrade(level) {
         this.level = level;
         const stats = DefenderLevelDataConfig[this.type][level]
         if (stats) {
             const oldRange = this.range
             const oldDamage = this.damage
-            const oldRadius = this.radius
+            const oldsplash = this.splash
             const oldCooldown = this.cooldown
 
             this.range = stats.range;
             this.damage = stats.damage;
-            this.radius = stats.radius;
-            this.cooldown = stats.cooldown;
+            this.splash = stats.splash;
+            this.cooldown = stats.cooldown * 1000;
             
-            console.log(`[Cannon] Upgraded to level ${level}`)
-            console.log(`Range: ${oldRange} -> ${this.range}`)
-            console.log(`Damage: ${oldDamage} -> ${this.damage}`)
-            console.log(`Radius: ${oldRadius} -> ${this.radius}`)
-            console.log(`Cooldown: ${oldCooldown} -> ${this.cooldown}`)
+            // console.log(`[Cannon] Upgraded to level ${level}`)
+            // console.log(`Range: ${oldRange} -> ${this.range}`)
+            // console.log(`Damage: ${oldDamage} -> ${this.damage}`)
+            // console.log(`splash: ${oldsplash} -> ${this.splash}`)
+            // console.log(`Cooldown: ${oldCooldown} -> ${this.cooldown}`)
         }
     }
 
@@ -156,7 +169,7 @@ export default class Cannon {
     applySplashDamage(hitPos) {
         Cannon.enemies.forEach((enemy) => {
             if (!enemy.model || enemy.isDying) return;
-            if (enemy.model.position.distanceTo(hitPos) <= this.radius) {
+            if (enemy.model.position.distanceTo(hitPos) <= this.splash) {
                 enemy.takeDamage(this.damage);
             }
         });

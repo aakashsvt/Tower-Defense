@@ -1,9 +1,9 @@
 import * as THREE from 'three'
-import gsap from 'gsap'
 import Experience from '../../Experience.js'
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
 import HealthBar from '../../Utils/HealthBar.js'
 import { angleDelta } from '../../Utils/CONSTANTS.js'
+import { ENEMY_HEALTH } from '../../../../static/Configs/GameConfig.js'
 
 export default class GoblimonEnemy {
     constructor({ position = { x: 0, y: 0, z: 0 }, scale = 0.15, movePath, speed, levelData }) {
@@ -14,7 +14,7 @@ export default class GoblimonEnemy {
         this.debug = this.experience.debug
         this.eventEmitter = this.experience.eventEmitter
         this.speed = speed
-        this.health = 100
+        this.health = ENEMY_HEALTH.goblimon
         this.damage = 1
 
         this.isDead = false

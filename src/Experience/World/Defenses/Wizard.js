@@ -34,22 +34,35 @@ export default class Wizard {
         Wizard.enemies = this.experience.world.enemySpawner.getEnemies();
     }
 
+    getRangeData() {
+        const config = DefenderLevelDataConfig[this.type]
+        if (!config) return { current: this.range, next: null }
+
+        const currentStats = config[this.level]
+        const nextStats = config[this.level + 1]
+
+        return {
+            current: currentStats ? currentStats.range : this.range,
+            next: nextStats ? nextStats.range : null
+        }
+    }
+
     upgrade(level) {
         this.level = level
         const stats = DefenderLevelDataConfig[this.type][level]
         if (stats) {
             const oldRange = this.range
             const oldDamage = this.damage
-            const oldCooldown = this.cooldown
+            const oldCooldown = this.cooldown 
 
             this.range = stats.range
             this.damage = stats.damage
-            this.cooldown = stats.cooldown
+            this.cooldown = stats.cooldown * 1000
 
-            console.log(`[Wizard] Upgraded to level ${level}`)
-            console.log(`Range: ${oldRange} -> ${this.range}`)
-            console.log(`Damage: ${oldDamage} -> ${this.damage}`)
-            console.log(`Cooldown: ${oldCooldown} -> ${this.cooldown}`)
+            // console.log(`[Wizard] Upgraded to level ${level}`)
+            // console.log(`Range: ${oldRange} -> ${this.range}`)
+            // console.log(`Damage: ${oldDamage} -> ${this.damage}`)
+            // console.log(`Cooldown: ${oldCooldown} -> ${this.cooldown}`)
         }
     }
 

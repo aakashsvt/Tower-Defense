@@ -2,6 +2,7 @@ import Experience from '../Experience.js'
 import TowerSelectionUI from './TowerSelectionUI.js'
 import CurrencyCounterUI from './CurrencyCounterUI.js'
 import PauseMenuUI from './PauseMenuUI.js'
+import WavesManagerUI from './WavesManagerUI.js'
 
 let instance = null
 
@@ -20,6 +21,7 @@ export default class UIManager {
     init() {
         this.towerSelectionUI = new TowerSelectionUI()
         this.currencyCounterUI = new CurrencyCounterUI()
+        this.wavesManagerUI = new WavesManagerUI()
         this.pauseMenuUI = new PauseMenuUI()
     }
 
@@ -31,6 +33,10 @@ export default class UIManager {
 
     }
 
+    reset() {
+        this.wavesManagerUI.reset()
+        this.towerSelectionUI.reset()
+    }
 
     toggleElementVisibility(element, action = 'toggle') {
         if (!element) return;

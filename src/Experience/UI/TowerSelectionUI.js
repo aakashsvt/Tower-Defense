@@ -24,6 +24,7 @@ export default class TowerSelectionUI {
     getUIElements() {
         this.uiElements.container = document.querySelector('.tower-menu')
         this.uiElements.buttons = document.querySelectorAll('.tower-card__btn')
+        this.uiElements.closeBtn = document.querySelector('.close-btn-tower-menu')
     }
 
     addEventListeners() {
@@ -34,6 +35,9 @@ export default class TowerSelectionUI {
                 const towerType = button.dataset.tower
                 this.handleTowerSelection(towerType)
             })
+        })
+        this.uiElements.closeBtn?.addEventListener('click', () => {
+            this.toggleElementVisibility(this.uiElements.container, 'hide')
         })
     }
 
@@ -76,5 +80,14 @@ export default class TowerSelectionUI {
             const isVisible = element.style.display === 'flex'
             element.style.display = isVisible ? 'none' : 'flex'
         }
+    }
+
+    reset() {
+        this.toggleElementVisibility(this.uiElements.container, 'hide')
+        this.resetCurrentFoundation()
+    }
+
+    resetCurrentFoundation() {
+        this.currentFoundation = null
     }
 }

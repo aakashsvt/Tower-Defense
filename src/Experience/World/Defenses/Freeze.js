@@ -32,22 +32,35 @@ export default class Freeze {
         Freeze.enemies = this.experience.world.enemySpawner.getEnemies();
     }
 
+    getRangeData() {
+        const config = DefenderLevelDataConfig[this.type]
+        if (!config) return { current: this.range, next: null }
+
+        const currentStats = config[this.level]
+        const nextStats = config[this.level + 1]
+
+        return {
+            current: currentStats ? currentStats.range : this.range,
+            next: nextStats ? nextStats.range : null
+        }
+    }
+
     upgrade(level) {
         this.level = level
         const stats = DefenderLevelDataConfig[this.type][level]
         if (stats) {
             const oldRange = this.range
             const oldDuration = this.duration
-            const oldCooldown = this.cooldown
+            const oldCooldown = this.cooldown 
 
             this.range = stats.range
-            this.duration = stats.duration
-            this.cooldown = stats.cooldown
+            this.duration = stats.duration * 1000
+            this.cooldown = stats.cooldown * 1000
 
-            console.log(`[Freeze] Upgraded to level ${level}`)
-            console.log(`Range: ${oldRange} -> ${this.range}`)
-            console.log(`Duration: ${oldDuration} -> ${this.duration}`)
-            console.log(`Cooldown: ${oldCooldown} -> ${this.cooldown}`)
+            // console.log(`[Freeze] Upgraded to level ${level}`)
+            // console.log(`Range: ${oldRange} -> ${this.range}`)
+            // console.log(`Duration: ${oldDuration} -> ${this.duration}`)
+            // console.log(`Cooldown: ${oldCooldown} -> ${this.cooldown}`)
         }
     }
 

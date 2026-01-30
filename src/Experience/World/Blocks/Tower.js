@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import Experience from '../../Experience.js'
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
 import TowerUpgradeUI from '../../UI/TowerUpgradeUI.js'
+import TowerRangeIndicatorManager from '../Systems/TowerRangeIndicatorManager.js'
 
 export default class Tower {
     static allTowers = []
@@ -10,14 +11,28 @@ export default class Tower {
         this.experience = new Experience()
         this.scene = this.experience.scene
         this.resources = this.experience.resources
+        this.eventEmitter = this.experience.eventEmitter
         this.debug = this.experience.debug
         this.type = 'tower'
         this.level = 1
         this.position = position
         this.resource = this.resources.items.tower
+        this.towerRangeIndicatorManager = new TowerRangeIndicatorManager()
         this.setModel()
         this.createUpgradeUI()
         Tower.allTowers.push(this)
+        this.registerEvents()
+    }
+
+    registerEvents() {
+        this.eventEmitter.on('hideTowerVisuals', (upgradeUI) => {
+            if (upgradeUI !== this.upgradeUI) return
+            this.hideTowerVisuals()
+        })
+    }
+
+    unregisterEvents() {
+        this.eventEmitter.off('hideTowerVisuals')
     }
 
     setModel() {
@@ -41,6 +56,8 @@ export default class Tower {
 
     onTowerClick() {
         this.showUpgradeUI()
+        const rangeData = this.defender.getRangeData()
+        this.towerRangeIndicatorManager.show(this.model.position, rangeData.current, rangeData.next)
     }
 
     createUpgradeUI() {
@@ -50,7 +67,7 @@ export default class Tower {
             onClick: () => {
                 this.level++
                 this.upgradeTower(this.level)
-                this.hideUpgradeUI()
+                this.hideTowerVisuals()
             }
         })
         this.upgradeUI.attachTo(this.model)
@@ -61,13 +78,14 @@ export default class Tower {
         this.upgradeUI.setVisible(true, this.defender)
     }
 
-    hideUpgradeUI() {
+    hideTowerVisuals() {
         this.upgradeUI.setVisible(false)
+        this.towerRangeIndicatorManager.hide()
     }
 
     upgradeTower(level) {
         this.defender.upgrade(level)
-        this.hideUpgradeUI()
+        this.hideTowerVisuals()
     }
 
     static combineIntoInstancedMesh(scene) {
@@ -144,6 +162,8 @@ export default class Tower {
             })
             this.model = null
             this.upgradeUI.destroy()
+            this.towerRangeIndicatorManager.destroy()
+            this.unregisterEvents()
         }
     }
 

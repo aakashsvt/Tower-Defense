@@ -23,6 +23,10 @@ export default class CurrencyManager {
         })
     }
 
+    unregisterEvents() {
+        this.eventEmitter.off('addCoins')
+    }
+
     getCoins() {
         return this.coins
     }
@@ -58,5 +62,6 @@ export default class CurrencyManager {
     reset() {
         this.coins = STARTING_COINS
         this.notifyChange()
+        // this.unregisterEvents()
     }
 }

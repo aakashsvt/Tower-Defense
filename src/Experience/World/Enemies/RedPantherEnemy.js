@@ -3,6 +3,7 @@ import Experience from '../../Experience.js'
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js"
 import HealthBar from '../../Utils/HealthBar.js'
 import { angleDelta } from '../../Utils/CONSTANTS.js'
+import { ENEMY_HEALTH } from '../../../../static/Configs/GameConfig.js'
 
 export default class RedPantherEnemy {
     constructor({ position = { x: 0, y: 0, z: 0 }, scale = 0.15, movePath, speed, levelData }) {
@@ -12,8 +13,9 @@ export default class RedPantherEnemy {
         this.time = this.experience.time
         this.debug = this.experience.debug
         this.eventEmitter = this.experience.eventEmitter
+        
         this.speed = speed
-        this.health = 100
+        this.health = ENEMY_HEALTH.redPanther
         this.damage = 1
 
         this.isDead = false

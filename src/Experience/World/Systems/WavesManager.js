@@ -1,7 +1,7 @@
 import Experience from '../../Experience.js'
 import { ENEMY_TYPES } from '../../Utils/CONSTANTS.js'
 
-export default class WaveManager {
+export default class WavesManager {
     constructor(enemySpawner) {
         this.experience = new Experience()
         this.eventEmitter = this.experience.eventEmitter
@@ -9,9 +9,9 @@ export default class WaveManager {
         this.enemySpawner = enemySpawner
 
         this.waves = [
-            { count: 10 },
-            { count: 15 },
-            { count: 20 },
+            { count: 7 },
+            { count: 18 },
+            { count: 25 },
         ]
 
         this.currentWaveIndex = -1
@@ -22,6 +22,7 @@ export default class WaveManager {
         this.spawnInterval = 2000
         this.spawnTimer = 0
 
+        this.waitingForManualStart = true
         this.startDelay = 3000
         this.startDelayTimer = 0
         this.hasStarted = false
@@ -34,12 +35,26 @@ export default class WaveManager {
     registerEvents() {
         this.eventEmitter.on('enemyDied', this.onEnemyResolved.bind(this))
         this.eventEmitter.on('enemyReachedCastle', this.onEnemyResolved.bind(this))
+        this.eventEmitter.on('startWave', () => {
+            if (this.waitingForManualStart) {
+                this.waitingForManualStart = false
+                this.hasStarted = true
+                this.startNextWave()
+            }
+        })
+    }
+    
+    unregisterEvents() {
+        this.eventEmitter.off('enemyDied')
+        this.eventEmitter.off('enemyReachedCastle')
+        this.eventEmitter.off('startWave')
     }
 
     onEnemyResolved() {
         if (!this.isWaveActive) return
         this.enemiesRemainingInWave--
         this.checkWaveEnd()
+        console.log(`Enemies remaining in wave: ${this.enemiesRemainingInWave}`)
     }
 
     checkWaveEnd() {
@@ -48,6 +63,7 @@ export default class WaveManager {
             this.enemiesToSpawn === 0 &&
             this.enemiesRemainingInWave === 0
         ) {
+            console.log('wave ended');
             this.startNextWave()
         }
     }
@@ -67,6 +83,10 @@ export default class WaveManager {
         this.spawnTimer = 0
         this.isWaveActive = true
         console.log(`Wave ${this.currentWaveIndex + 1} started`)
+        this.eventEmitter.trigger('waveStarted', [{
+            current: this.currentWaveIndex + 1,
+            total: this.waves.length
+        }])
     }
 
     spawnRandomEnemy() {
@@ -79,14 +99,8 @@ export default class WaveManager {
     update() {
         const deltaMs = this.time.delta
 
-        if (!this.hasStarted) {
-            this.startDelayTimer += deltaMs
-            if (this.startDelayTimer >= this.startDelay) {
-                this.hasStarted = true
-                this.startNextWave()
-            }
-            return
-        }
+        // DO NOTHING until first manual start
+        if (!this.hasStarted) return
 
         if (!this.isWaveActive) return
         if (this.enemiesToSpawn <= 0) return
@@ -98,12 +112,14 @@ export default class WaveManager {
         }
     }
 
+
     reset() {
         this.currentWaveIndex = -1
         this.enemiesToSpawn = 0
         this.enemiesRemainingInWave = 0
         this.isWaveActive = false
         this.hasStarted = false
+        this.waitingForManualStart = true
         this.startDelayTimer = 0
         this.spawnTimer = 0
     }
